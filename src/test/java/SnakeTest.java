@@ -31,11 +31,13 @@ public class SnakeTest {
 
         //movimiento horizontal IZQUIERDA
         Snake snakeIzquierda= new Snake(5,5,Direccion.IZQUIERDA);
+        snakeIzquierda.avanzar();
         assertEquals(4, snake.getX());
         assertEquals(5, snake.getY());
 
         //movimiento horizontal ABAJO
         Snake snakeAbajo= new Snake(5,5,Direccion.ABAJO);
+        snakeAbajo.avanzar();
         assertEquals(5, snake.getX());
         assertEquals(4, snake.getY());
     }
