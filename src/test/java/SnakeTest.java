@@ -20,26 +20,30 @@ public class SnakeTest {
         assertEquals(5, snake.getY());
     }
 
-    //TECNICA: particio equivalent - avance en las demas direcciones
+    // TECNICA: particio equivalent - avance en las demas direcciones
     @Test
-    public void testAvanzarEnOtrasDirecciones(){
-        //movimiento vertical hacia ARRIBA
-        Snake snakeArriba = new Snake(5,5,Direccion.ARRIBA);
+    public void testAvanzarEnOtrasDirecciones() {
+
+        // Movimiento vertical hacia ARRIBA
+        Snake snakeArriba = new Snake(5, 5, Direccion.ARRIBA);
         snakeArriba.avanzar();
-        assertEquals(5, snake.getX());
-        assertEquals(6, snake.getY());
 
-        //movimiento horizontal IZQUIERDA
-        Snake snakeIzquierda= new Snake(5,5,Direccion.IZQUIERDA);
+        assertEquals(5, snakeArriba.getX());
+        assertEquals(6, snakeArriba.getY());
+
+        // Movimiento horizontal hacia IZQUIERDA
+        Snake snakeIzquierda = new Snake(5, 5, Direccion.IZQUIERDA);
         snakeIzquierda.avanzar();
-        assertEquals(4, snake.getX());
-        assertEquals(5, snake.getY());
 
-        //movimiento horizontal ABAJO
-        Snake snakeAbajo= new Snake(5,5,Direccion.ABAJO);
+        assertEquals(4, snakeIzquierda.getX());
+        assertEquals(5, snakeIzquierda.getY());
+
+        // Movimiento vertical hacia ABAJO
+        Snake snakeAbajo = new Snake(5, 5, Direccion.ABAJO);
         snakeAbajo.avanzar();
-        assertEquals(5, snake.getX());
-        assertEquals(4, snake.getY());
+
+        assertEquals(5, snakeAbajo.getX());
+        assertEquals(4, snakeAbajo.getY());
     }
 }
 
