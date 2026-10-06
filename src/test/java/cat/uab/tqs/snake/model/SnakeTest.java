@@ -47,15 +47,15 @@ public class SnakeTest {
         assertEquals(5, snakeAbajo.getX());
         assertEquals(4, snakeAbajo.getY());
     }
-    // TECNICA: particion equivalente valida.
-    // Comprueba un cambio de direccion perpendicular permitido.
+    // TECNICA: particion equivalente no valida.
+    // Comprueba que no se permite invertir la direccion 180 grados.
     @Test
-    public void testCambiarDireccionValida() {
+    public void testCambiarDireccionOpuestaNoPermitida() {
         Snake snake = new Snake(5, 5, Direccion.DERECHA);
 
-        snake.cambiarDireccion(Direccion.ARRIBA);
+        snake.cambiarDireccion(Direccion.IZQUIERDA);
 
-        assertEquals(Direccion.ARRIBA, snake.getDireccion());
+        assertEquals(Direccion.DERECHA, snake.getDireccion());
     }
 }
 
