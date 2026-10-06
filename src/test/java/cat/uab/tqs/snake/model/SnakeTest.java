@@ -3,6 +3,8 @@ package cat.uab.tqs.snake.model;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 public class SnakeTest {
     private Snake snake;
@@ -46,6 +48,52 @@ public class SnakeTest {
 
         assertEquals(5, snakeAbajo.getX());
         assertEquals(4, snakeAbajo.getY());
+    }
+    // TECNICA: particion equivalente no valida.
+    // Comprueba que no se permite invertir la direccion 180 grados.
+    @Test
+    public void testCambiarDireccionOpuestaNoPermitida() {
+        Snake snake = new Snake(5, 5, Direccion.DERECHA);
+
+        snake.cambiarDireccion(Direccion.IZQUIERDA);
+
+        assertEquals(Direccion.DERECHA, snake.getDireccion());
+    }
+    // TECNICA: Data Driven + particiones equivalentes.
+    // Se comprueban cambios válidos, dirección opuesta y misma dirección
+    // para las cuatro direcciones posibles.
+    @ParameterizedTest
+    @CsvSource({
+            "DERECHA, ARRIBA, ARRIBA",
+            "DERECHA, ABAJO, ABAJO",
+            "DERECHA, IZQUIERDA, DERECHA",
+            "DERECHA, DERECHA, DERECHA",
+
+            "IZQUIERDA, ARRIBA, ARRIBA",
+            "IZQUIERDA, ABAJO, ABAJO",
+            "IZQUIERDA, DERECHA, IZQUIERDA",
+            "IZQUIERDA, IZQUIERDA, IZQUIERDA",
+
+            "ARRIBA, DERECHA, DERECHA",
+            "ARRIBA, IZQUIERDA, IZQUIERDA",
+            "ARRIBA, ABAJO, ARRIBA",
+            "ARRIBA, ARRIBA, ARRIBA",
+
+            "ABAJO, DERECHA, DERECHA",
+            "ABAJO, IZQUIERDA, IZQUIERDA",
+            "ABAJO, ARRIBA, ABAJO",
+            "ABAJO, ABAJO, ABAJO"
+    })
+    void testCambiarDireccionDataDriven(
+            Direccion inicial,
+            Direccion nueva,
+            Direccion esperada) {
+
+        Snake snake = new Snake(5, 5, inicial);
+
+        snake.cambiarDireccion(nueva);
+
+        assertEquals(esperada, snake.getDireccion());
     }
 }
 
