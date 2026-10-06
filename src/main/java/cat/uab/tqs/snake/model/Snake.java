@@ -1,3 +1,5 @@
+package cat.uab.tqs.snake.model;
+
 public class Snake {
     private int x;
     private int y;

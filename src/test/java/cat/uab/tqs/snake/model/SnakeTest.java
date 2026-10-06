@@ -1,3 +1,5 @@
+package cat.uab.tqs.snake.model;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,7 +10,7 @@ public class SnakeTest {
     //inicializa el estado del objeto antes de cadatest
     @BeforeEach
     public void setUp(){
-        snake = new Snake(5,5,Direccion.DERECHA);
+        snake = new Snake(5,5, Direccion.DERECHA);
     }
 
     //TECNICA: partició equivalent - avance estandar en la direccion actual
