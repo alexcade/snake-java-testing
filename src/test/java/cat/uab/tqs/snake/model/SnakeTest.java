@@ -47,5 +47,15 @@ public class SnakeTest {
         assertEquals(5, snakeAbajo.getX());
         assertEquals(4, snakeAbajo.getY());
     }
+    // TECNICA: particion equivalente valida.
+    // Comprueba un cambio de direccion perpendicular permitido.
+    @Test
+    public void testCambiarDireccionValida() {
+        Snake snake = new Snake(5, 5, Direccion.DERECHA);
+
+        snake.cambiarDireccion(Direccion.ARRIBA);
+
+        assertEquals(Direccion.ARRIBA, snake.getDireccion());
+    }
 }
 

@@ -21,4 +21,9 @@ public class Snake {
     }
     public int getX() {return this.x;}
     public int getY(){return this.y;}
+    public Direccion getDireccion() {
+        return direccion;
+    }
+    public void cambiarDireccion(Direccion nuevaDireccion) {
+    }
 }
