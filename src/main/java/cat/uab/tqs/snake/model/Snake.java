@@ -25,6 +25,14 @@ public class Snake {
         return direccion;
     }
     public void cambiarDireccion(Direccion nuevaDireccion) {
-        this.direccion = nuevaDireccion;
+        boolean esOpuesta =
+                (direccion == Direccion.DERECHA && nuevaDireccion == Direccion.IZQUIERDA) ||
+                        (direccion == Direccion.IZQUIERDA && nuevaDireccion == Direccion.DERECHA) ||
+                        (direccion == Direccion.ARRIBA && nuevaDireccion == Direccion.ABAJO) ||
+                        (direccion == Direccion.ABAJO && nuevaDireccion == Direccion.ARRIBA);
+
+        if (!esOpuesta) {
+            direccion = nuevaDireccion;
+        }
     }
 }
