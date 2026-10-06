@@ -25,5 +25,6 @@ public class Snake {
         return direccion;
     }
     public void cambiarDireccion(Direccion nuevaDireccion) {
+        this.direccion = nuevaDireccion;
     }
 }
