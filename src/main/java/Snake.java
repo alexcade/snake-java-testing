@@ -10,8 +10,11 @@ public class Snake {
     }
 
     public void avanzar() {
-        if(this.direccion == Direccion.DERECHA){
-            this.x++;
+        switch (direccion) {
+            case DERECHA -> x++;
+            case IZQUIERDA -> x--;
+            case ARRIBA -> y++;
+            case ABAJO -> y--;
         }
     }
     public int getX() {return this.x;}
