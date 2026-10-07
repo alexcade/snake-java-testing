@@ -5,10 +5,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 public class PosicionTest {
+    //TECNICA: Particion equivalente - Creacion y lectura de coordenadas válidas
     @Test
     public void testCrearPosicionCoordenadasValidas() {
         Posicion pos = new Posicion(5,10);
         assertEquals(5,pos.getX());
         assertEquals(10,pos.getY());
+    }
+
+    //TECNICA: Valores límite /Frontera - Coordenadas fuera de limites inferiores
+    @Test
+    public void testCrearPosicionCoordenadasNegativasInvalidas(){
+        assertThrows(IllegalArgumentException.class, () ->
+                new Posicion(-1,5));
+        assertThrows(IllegalArgumentException.class, () ->
+                new Posicion(5,-1));
     }
 }
