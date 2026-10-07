@@ -16,4 +16,13 @@ public class Posicion {
     public int getY() {
         return this.y;
     }
+
+    @Override
+    public boolean equals(Object obj){
+        if(obj instanceof Posicion){
+            Posicion otra = (Posicion) obj;
+            return this.x==otra.x && this.y==otra.y;
+        }
+        return false;
+    }
 }
