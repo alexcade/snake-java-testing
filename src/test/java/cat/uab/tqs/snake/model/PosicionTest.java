@@ -21,4 +21,14 @@ public class PosicionTest {
         assertThrows(IllegalArgumentException.class, () ->
                 new Posicion(5,-1));
     }
+
+    //TECNICA: Particion Equivalente - Comprobacion de igualdad entre posiciones
+    @Test
+    public void testPosicionesMismasCoordenadasSonIguales() {
+        Posicion p1 = new Posicion(5,5);
+        Posicion p2 = new Posicion(5,5);
+
+        assertEquals(p1, p2);
+    }
+
 }
