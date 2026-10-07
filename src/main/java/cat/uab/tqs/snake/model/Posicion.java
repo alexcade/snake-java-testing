@@ -1,12 +1,16 @@
 package cat.uab.tqs.snake.model;
 
 public class Posicion {
+    private final int x;
+    private final int y;
     public Posicion(int x, int y) {
+        this.x=x;
+        this.y=y;
     }
     public int getX() {
-        return 0;
+        return this.x;
     }
     public int getY() {
-        return 0;
+        return this.y;
     }
 }
