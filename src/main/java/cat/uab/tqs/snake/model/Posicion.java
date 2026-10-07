@@ -19,10 +19,16 @@ public class Posicion {
 
     @Override
     public boolean equals(Object obj){
-        if(obj instanceof Posicion){
-            Posicion otra = (Posicion) obj;
-            return this.x==otra.x && this.y==otra.y;
-        }
-        return false;
+        if(this == obj)
+            return true;
+        if(obj==null ||getClass() != obj.getClass())
+            return false;
+        Posicion otra=(Posicion)obj;
+        return this.x==otra.x && this.y==otra.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * x + y;
     }
 }
