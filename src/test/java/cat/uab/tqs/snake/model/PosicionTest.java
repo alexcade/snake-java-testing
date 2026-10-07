@@ -31,4 +31,24 @@ public class PosicionTest {
         assertEquals(p1, p2);
     }
 
+    //TECNICA: Caja Blanca (Decision/Condition Coverage) y particiones no validas en equals
+    @Test
+    public void testEqualsCasosNegativosYTiposDistintos() {
+        Posicion pos = new Posicion(5,5);
+        Posicion posDifX = new Posicion(4,5);
+        Posicion posDifY = new Posicion(5,4);
+        String otroObjeto = "NoSoyPosicion";
+
+        //Comparacion con coordenadas iguales
+        assertTrue(pos.equals(pos));
+
+        //Coordenadas distintas
+        assertFalse(pos.equals(posDifX));
+        assertFalse(pos.equals(posDifY));
+
+        //Objeto nulo y objeto de distinta clase
+        assertFalse(pos.equals(null));
+        assertFalse(pos.equals(otroObjeto));
+    }
+
 }
