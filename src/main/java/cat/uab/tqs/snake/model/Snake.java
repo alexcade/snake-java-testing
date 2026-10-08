@@ -35,4 +35,6 @@ public class Snake {
             direccion = nuevaDireccion;
         }
     }
+
+
 }
