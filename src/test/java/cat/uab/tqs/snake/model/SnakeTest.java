@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import java.util.List;
 
 public class SnakeTest {
     private Snake snake;
@@ -84,16 +85,40 @@ public class SnakeTest {
             "ABAJO, ARRIBA, ABAJO",
             "ABAJO, ABAJO, ABAJO"
     })
+
     void testCambiarDireccionDataDriven(
             Direccion inicial,
             Direccion nueva,
             Direccion esperada) {
 
         Snake snake = new Snake(5, 5, inicial);
-
         snake.cambiarDireccion(nueva);
 
         assertEquals(esperada, snake.getDireccion());
+    }
+
+    //TECNICA: Particion equivalente - inicializacion del cuerpo de la serpiente
+    @Test
+    public void testInicializacionCuerpoContieneCabeza() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        List<Posicion> cuerpo = s.getCuerpo();
+
+        assertNotNull(cuerpo);
+        assertEquals(1, cuerpo.size());
+        assertEquals(new Posicion(5,5), cuerpo.get(0));
+
+    }
+    //TECNICA: Loop testing / transicion de estado - Desplazamiento del cuerpo al avanzar
+    @Test
+    public void testAvanzarDesplazaTodoElCuerpo() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+
+        s.avanzar();
+        List<Posicion> cuerpo = s.getCuerpo();
+        assertEquals(1,cuerpo.size());
+        assertEquals(new Posicion(6,5), cuerpo.get(0));
+        assertEquals(6,s.getX());
+        assertEquals(5,s.getY());
     }
 }
 
