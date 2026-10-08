@@ -38,6 +38,10 @@ public class Snake {
             case ARRIBA -> this.y++;
             case ABAJO ->this. y--;
         }
+
+        //Inserta la nueva cabeza al inicio del cuerpo y descarta la cola antigua
+        cuerpo.add(0, new Posicion(this.x,this.y));
+        cuerpo.remove(cuerpo.size()-1);
     }
 
     public void cambiarDireccion(Direccion nuevaDireccion) {
