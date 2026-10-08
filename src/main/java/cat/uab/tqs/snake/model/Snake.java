@@ -1,30 +1,48 @@
 package cat.uab.tqs.snake.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Snake {
     private int x;
     private int y;
     private Direccion direccion;
+    private final List<Posicion> cuerpo;
+
 
     public Snake(int x, int y, Direccion direccion){
         this.x = x;
         this.y = y;
         this.direccion = direccion;
+        this.cuerpo = new ArrayList<>();
+        this.cuerpo.add(new Posicion(x, y));
+    }
+
+    public List<Posicion> getCuerpo() {
+        return new ArrayList<>(this.cuerpo);
+    }
+    public int getX() {
+        return this.x;
+    }
+    public int getY() {
+        return this.y;
+    }
+    public Direccion getDireccion() {
+        return direccion;
     }
 
     public void avanzar() {
         switch (direccion) {
-            case DERECHA -> x++;
-            case IZQUIERDA -> x--;
-            case ARRIBA -> y++;
-            case ABAJO -> y--;
+            case DERECHA -> this.x++;
+            case IZQUIERDA -> this.x--;
+            case ARRIBA -> this.y++;
+            case ABAJO ->this. y--;
         }
     }
-    public int getX() {return this.x;}
-    public int getY(){return this.y;}
-    public Direccion getDireccion() {
-        return direccion;
-    }
+
     public void cambiarDireccion(Direccion nuevaDireccion) {
+        if(nuevaDireccion==null)
+            return;
         boolean esOpuesta =
                 (direccion == Direccion.DERECHA && nuevaDireccion == Direccion.IZQUIERDA) ||
                         (direccion == Direccion.IZQUIERDA && nuevaDireccion == Direccion.DERECHA) ||
