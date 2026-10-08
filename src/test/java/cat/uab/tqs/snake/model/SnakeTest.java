@@ -86,7 +86,6 @@ public class SnakeTest {
             "ABAJO, ABAJO, ABAJO"
     })
 
-    @Test
     void testCambiarDireccionDataDriven(
             Direccion inicial,
             Direccion nueva,
@@ -108,6 +107,18 @@ public class SnakeTest {
         assertEquals(1, cuerpo.size());
         assertEquals(new Posicion(5,5), cuerpo.get(0));
 
+    }
+    //TECNICA: Loop testing / transicion de estado - Desplazamiento del cuerpo al avanzar
+    @Test
+    public void testAvanzarDesplazaTodoElCuerpo() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+
+        s.avanzar();
+        List<Posicion> cuerpo = s.getCuerpo();
+        assertEquals(1,cuerpo.size());
+        assertEquals(new Posicion(6,5), cuerpo.get(0));
+        assertEquals(6,s.getX());
+        assertEquals(5,s.getY());
     }
 }
 
