@@ -65,4 +65,17 @@ public class Snake {
     public void crecer(){
         this.debeCrecer=true;
     }
+
+    public boolean chocaConCuerpo(){
+        if(cuerpo.size()<=3)
+            return false; //Imposible que choque con menos de 4 segmentos
+
+        Posicion cabeza=cuerpo.get(0);
+        //Bucle para loop testing, comprueba si la cabeza coincide con alguna parte del cuerpo
+        for(int i=1;i<cuerpo.size();i++){
+            if(cabeza.equals(cuerpo.get(i)))
+                return true;
+        }
+        return false;
+    }
 }

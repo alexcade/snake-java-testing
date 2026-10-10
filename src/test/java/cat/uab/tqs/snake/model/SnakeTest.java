@@ -136,7 +136,7 @@ public class SnakeTest {
 
     //TECNICA: Loop testing / valores limite - deteccion de colision contra el propio cuerpo
     @Test
-    public void testCrecerAumentaLongitudDelCuerpoAlAvanzar() {
+    public void testChocaConCuerpoDetectaColision() {
         Snake s = new Snake(5, 5, Direccion.DERECHA);
         //Limite inferior, con long1, el cuerpo no puede colisionar
         assertFalse(s.chocaConCuerpo());
@@ -150,9 +150,9 @@ public class SnakeTest {
 
         //Giro para chocar la cabeza contra un segmento previo del cuerpo
         //cabeza está en 9,5 - mirando derecha -> arriba 9,6 -> izquierda 8,6 -> abajo (8,5)
-        s.cambiarDireccion(Direccion.IZQUIERDA);
-        s.avanzar();
         s.cambiarDireccion(Direccion.ARRIBA);
+        s.avanzar();
+        s.cambiarDireccion(Direccion.IZQUIERDA);
         s.avanzar();
         s.cambiarDireccion(Direccion.ABAJO);
         s.avanzar();
