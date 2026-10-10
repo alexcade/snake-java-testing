@@ -5,7 +5,7 @@ public class Comida {
 
     public Comida(Posicion posicion) {
         if(posicion==null){
-            throw new IllegalArgumentException("La posicion no puede ser nula");
+            throw new IllegalArgumentException("La posicion no debe ser nula");
         }
         this.posicion=posicion;
     }
