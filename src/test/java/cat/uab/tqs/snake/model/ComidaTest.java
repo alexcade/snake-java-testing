@@ -13,4 +13,10 @@ public class ComidaTest {
         assertNotNull(comida.getPosicion());
         assertEquals(pos,comida.getPosicion());
     }
+
+    //TECNICA - Precondicion - posicion nula lanza excepcion
+    @Test
+    public void testCrearComidaNull(){
+        assertThrows(IllegalArgumentException.class, () -> new Comida(null));
+    }
 }
