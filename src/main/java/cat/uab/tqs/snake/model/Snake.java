@@ -8,7 +8,7 @@ public class Snake {
     private int y;
     private Direccion direccion;
     private final List<Posicion> cuerpo;
-
+    private boolean debeCrecer=false;
 
     public Snake(int x, int y, Direccion direccion){
         this.x = x;
@@ -41,7 +41,11 @@ public class Snake {
 
         //Inserta la nueva cabeza al inicio del cuerpo y descarta la cola antigua
         cuerpo.add(0, new Posicion(this.x,this.y));
-        cuerpo.remove(cuerpo.size()-1);
+        if(debeCrecer){
+            debeCrecer=false;
+        }else {
+            cuerpo.remove(cuerpo.size() - 1);
+        }
     }
 
     public void cambiarDireccion(Direccion nuevaDireccion) {
@@ -58,5 +62,7 @@ public class Snake {
         }
     }
 
-
+    public void crecer(){
+        this.debeCrecer=true;
+    }
 }
