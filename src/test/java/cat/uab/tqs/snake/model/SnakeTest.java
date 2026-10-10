@@ -120,5 +120,18 @@ public class SnakeTest {
         assertEquals(6,s.getX());
         assertEquals(5,s.getY());
     }
+
+    //TECNICA: Particion equivalente - Aumento del tamaño al crecer y avanzar
+    @Test
+    public void testCrecerAumentaLongitudDelCuerpoAlAvanzar() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        s.crecer();
+        s.avanzar();
+
+        List<Posicion> cuerpo=s.getCuerpo();
+        assertEquals(2,cuerpo.size());
+        assertEquals(new Posicion(6,5), cuerpo.get(0)); //Cabeza nueva
+        assertEquals(new Posicion(5,5), cuerpo.get(1)); //Cola
+    }
 }
 
