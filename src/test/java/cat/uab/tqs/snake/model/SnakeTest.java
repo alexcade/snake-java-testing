@@ -120,5 +120,45 @@ public class SnakeTest {
         assertEquals(6,s.getX());
         assertEquals(5,s.getY());
     }
+
+    //TECNICA: Particion equivalente - Aumento del tamaño al crecer y avanzar
+    @Test
+    public void testCrecerAumentaLongitudDelCuerpoAlAvanzar() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        s.crecer();
+        s.avanzar();
+
+        List<Posicion> cuerpo=s.getCuerpo();
+        assertEquals(2,cuerpo.size());
+        assertEquals(new Posicion(6,5), cuerpo.get(0)); //Cabeza nueva
+        assertEquals(new Posicion(5,5), cuerpo.get(1)); //Cola
+    }
+
+    //TECNICA: Loop testing / valores limite - deteccion de colision contra el propio cuerpo
+    @Test
+    public void testChocaConCuerpoDetectaColision() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        //Limite inferior, con long1, el cuerpo no puede colisionar
+        assertFalse(s.chocaConCuerpo());
+
+        //Hacemos q creazca hasta longitud 5
+        for(int i=0;i<4;i++){
+            s.crecer();
+            s.avanzar();
+        }
+        assertFalse(s.chocaConCuerpo());
+
+        //Giro para chocar la cabeza contra un segmento previo del cuerpo
+        //cabeza está en 9,5 - mirando derecha -> arriba 9,6 -> izquierda 8,6 -> abajo (8,5)
+        s.cambiarDireccion(Direccion.ARRIBA);
+        s.avanzar();
+        s.cambiarDireccion(Direccion.IZQUIERDA);
+        s.avanzar();
+        s.cambiarDireccion(Direccion.ABAJO);
+        s.avanzar();
+
+        assertTrue(s.chocaConCuerpo());
+
+    }
 }
 
