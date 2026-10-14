@@ -32,4 +32,6 @@ public class GameController {
     if(!tablero.estaDentro(cabeza)||snake.chocaConCuerpo())
       gameOver=true;
   }
+
+  public void reiniciar(){ this.gameOver=false;}
 }
