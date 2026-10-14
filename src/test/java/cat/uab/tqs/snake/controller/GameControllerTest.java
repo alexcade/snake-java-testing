@@ -25,4 +25,26 @@ public class GameControllerTest {
     assertEquals(new Posicion(6,5), controller.getSnake().getCabeza());
 
   }
+  // TECNICA: Test Double amb Mockito - Deteccio de col·lisio i transicio a Game Over (v2)
+  @Test
+  public void testGameOverQuanLaSerpSurtDelTaulerAmbMockito() {
+    Tablero mockTablero = org.mockito.Mockito.mock(Tablero.class);
+    Snake snake = new Snake(9, 5, Direccion.DERECHA);
+
+    // Configurem el Mock de Mockito: qualsevol posicio retornara false (fora de limits)
+    org.mockito.Mockito.when(mockTablero.estaDentro(org.mockito.ArgumentMatchers.any(Posicion.class)))
+        .thenReturn(false);
+
+    GameController controller = new GameController(mockTablero, snake);
+
+    assertFalse(controller.isGameOver());
+
+    // Al tick seguent, la serp avanca i el mock del tauler indica que esta a fora
+    controller.actualitzar();
+
+    assertTrue(controller.isGameOver());
+    // Verifiquem que el controlador ha consultat el tauler exactament 1 cop
+    org.mockito.Mockito.verify(mockTablero, org.mockito.Mockito.times(1))
+        .estaDentro(org.mockito.ArgumentMatchers.any(Posicion.class));
+  }
 }
