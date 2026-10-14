@@ -30,6 +30,7 @@ public class Snake {
     public Direccion getDireccion() {
         return direccion;
     }
+    public Posicion getCabeza(){return this.cuerpo.get(0);}
 
     public void avanzar() {
         switch (direccion) {

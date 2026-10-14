@@ -11,7 +11,7 @@ public class GameControllerTest {
   //TECNICA: Particion equivalente - inicializacion del controlador y avance basico
   @Test
   public void testInicialitzacioIAvancDelJoc(){
-    Tablero tablero = new Tablero(0,0);
+    Tablero tablero = new Tablero(10,10);
     Snake snake = new Snake(5,5, Direccion.DERECHA);
     GameController controller= new GameController(tablero,snake);
 
