@@ -49,5 +49,29 @@ public class Tablero {
         }
         throw new IllegalArgumentException("No s'ha trobat cap casella lliure per generar menjar");
     }
+
+    //TECNICA: Loop Testing sobre 2 bucles anidats
+    public boolean hiHaCasellaLliure(Snake snake){
+        if(snake==null)
+            throw new IllegalArgumentException("La serp no pot ser nula");
+
+        for(int x=0;x<ancho;x++){
+            for(int y=0;y<alto;y++){
+                Posicion casella=new Posicion(x,y);
+                boolean ocupada=false;
+
+                for(Posicion segment : snake.getCuerpo()) {
+                    if (segment.equals(casella)) {
+                        ocupada = true;
+                        break;
+                    }
+                }
+
+                if(!ocupada)
+                    return true; //Casella lliure trobada
+            }
+        }
+        return false; //Tauler ple
+    }
 }
 
