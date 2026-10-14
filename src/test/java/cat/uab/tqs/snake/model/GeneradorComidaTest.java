@@ -40,4 +40,30 @@ public class GeneradorComidaTest {
     assertNotNull(comida);
     assertEquals(new Posicion(3,4), comida.getPosicion());
   }
+
+  //TECNICA: Loop Tesiting / valors limit - comprobacio de caselles lliures (v2)
+  @Test
+  public void testHiHaCasellaLliureAmbBuclesAnidats(){
+    Tablero tablero=new Tablero(2,2);
+    Snake snake = new Snake(0,0,Direccion.DERECHA);
+
+    assertTrue(tablero.hiHaCasellaLliure(snake));
+
+    // Fem creixer la serp fins ocupar les 4 caselles exactes
+    snake.crecer();
+    snake.avanzar(); // cap a (1,0)
+
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    snake.crecer();
+    snake.avanzar(); // cap a (1,1)
+
+    snake.cambiarDireccion(Direccion.IZQUIERDA);
+    snake.crecer();
+    snake.avanzar(); // cap a (0,1)
+
+    assertEquals(4, snake.getCuerpo().size());
+
+    // Totes les caselles ocupades: els bucles anidats recorren 2x2 i retornen false
+    assertFalse(tablero.hiHaCasellaLliure(snake));
+  }
 }
