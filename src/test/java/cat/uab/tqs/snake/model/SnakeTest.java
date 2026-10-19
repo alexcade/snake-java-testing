@@ -108,17 +108,29 @@ public class SnakeTest {
         assertEquals(new Posicion(5,5), cuerpo.get(0));
 
     }
-    //TECNICA: Loop testing / transicion de estado - Desplazamiento del cuerpo al avanzar
+    // TECNICA: particion equivalente / transicion de estado.
+    // Comprueba que al avanzar se desplazan todos los segmentos del cuerpo
+    // manteniendo la longitud de la serpiente.
     @Test
     public void testAvanzarDesplazaTodoElCuerpo() {
         Snake s = new Snake(5, 5, Direccion.DERECHA);
 
+        // Construimos una serpiente de longitud 3.
+        s.crecer();
+        s.avanzar(); // [(6,5), (5,5)]
+
+        s.crecer();
+        s.avanzar(); // [(7,5), (6,5), (5,5)]
+
+        // Avanza sin crecer: entra nueva cabeza y desaparece la cola.
         s.avanzar();
+
         List<Posicion> cuerpo = s.getCuerpo();
-        assertEquals(1,cuerpo.size());
-        assertEquals(new Posicion(6,5), cuerpo.get(0));
-        assertEquals(6,s.getX());
-        assertEquals(5,s.getY());
+
+        assertEquals(3, cuerpo.size());
+        assertEquals(new Posicion(8,5), cuerpo.get(0));
+        assertEquals(new Posicion(7,5), cuerpo.get(1));
+        assertEquals(new Posicion(6,5), cuerpo.get(2));
     }
 
     //TECNICA: Particion equivalente - Aumento del tamaño al crecer y avanzar
