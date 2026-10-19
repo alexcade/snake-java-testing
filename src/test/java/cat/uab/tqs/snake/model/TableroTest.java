@@ -39,4 +39,15 @@ public class TableroTest {
         assertThrows(IllegalArgumentException.class, () -> new Tablero(10,0));
         assertThrows(IllegalArgumentException.class, () -> new Tablero(-5,-5));
     }
+    // TECNICA: valor límite/frontera.
+    // Una posición inmediatamente fuera del límite izquierdo debe existir,
+    // pero el tablero debe considerarla fuera.
+    @Test
+    void testEstaDentroPosicionFueraPorLaIzquierda() {
+        Tablero tablero = new Tablero(10, 10);
+
+        Posicion posicion = new Posicion(-1, 5);
+
+        assertFalse(tablero.estaDentro(posicion));
+    }
 }

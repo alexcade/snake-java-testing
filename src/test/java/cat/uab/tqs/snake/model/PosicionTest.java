@@ -13,13 +13,15 @@ public class PosicionTest {
         assertEquals(10,pos.getY());
     }
 
-    //TECNICA: Valores límite /Frontera - Coordenadas fuera de limites inferiores
+    // TECNICA: valor límite/frontera.
+    // Posicion puede representar coordenadas negativas.
+    // Es responsabilidad de Tablero determinar si están dentro del área de juego.
     @Test
-    public void testCrearPosicionCoordenadasNegativasInvalidas(){
-        assertThrows(IllegalArgumentException.class, () ->
-                new Posicion(-1,5));
-        assertThrows(IllegalArgumentException.class, () ->
-                new Posicion(5,-1));
+    void testCrearPosicionCoordenadasNegativasPermitidas() {
+        Posicion posicion = new Posicion(-1, 5);
+
+        assertEquals(-1, posicion.getX());
+        assertEquals(5, posicion.getY());
     }
 
     //TECNICA: Particion Equivalente - Comprobacion de igualdad entre posiciones

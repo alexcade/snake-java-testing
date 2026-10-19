@@ -4,11 +4,8 @@ public class Posicion {
     private final int x;
     private final int y;
     public Posicion(int x, int y) {
-        if(x<0 || y<0){
-            throw new IllegalArgumentException("Las coordenadas no pueden ser negativas");
-        }
-        this.x=x;
-        this.y=y;
+        this.x = x;
+        this.y = y;
     }
     public int getX() {
         return this.x;
