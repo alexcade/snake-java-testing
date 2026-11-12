@@ -59,5 +59,6 @@ public class GameController {
   public void reiniciar() {
     snake.reiniciar();
     gameOver = false;
+    puntuacion = 0;
   }
 }
