@@ -8,6 +8,7 @@ import cat.uab.tqs.snake.model.Tablero;
 public class GameController {
   private final Tablero tablero;
   private final Snake snake;
+  private final GeneradorAleatori generador;
   private boolean gameOver;
   private Comida comida;
   private int puntuacion;
@@ -22,6 +23,7 @@ public class GameController {
     }
     this.tablero = tablero;
     this.snake = snake;
+    this.generador = generador;
     this.gameOver = false;
     if (generador != null) {
       this.comida = tablero.generarComidaLliure(snake, generador);
@@ -48,7 +50,7 @@ public class GameController {
     }
 
     if (comida != null && cabeza.equals(comida.getPosicion())) {
-      comida = null;
+      comida = tablero.generarComidaLliure(snake, generador);
       snake.crecer();
       puntuacion++;
     }
