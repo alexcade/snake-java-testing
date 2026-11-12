@@ -63,6 +63,25 @@ public class GameControllerTest {
     assertEquals(0, controller.getPuntuacion());
   }
 
+  @Test
+  void testReiniciarGeneraComidaLibreParaLaSerpienteInicial() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    // Comida inicial, reposicion, cabeza restaurada y casilla libre.
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 8, 8, 5, 5, 7, 7);
+    GameController controller = new GameController(tablero, snake, generador);
+    controller.actualitzar();
+    assertEquals(new Posicion(8, 8), controller.getComida().getPosicion());
+
+    controller.reiniciar();
+
+    Posicion posicion = controller.getComida().getPosicion();
+    assertEquals(new Posicion(7, 7), posicion);
+    assertTrue(tablero.estaDentro(posicion));
+    assertFalse(snake.getCuerpo().contains(posicion));
+  }
+
   // TECNICA: particion equivalente - tick sin consumo.
   @Test
   void testTickSinConsumoMantieneComidaYPuntuacion() {
