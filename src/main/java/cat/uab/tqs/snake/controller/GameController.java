@@ -42,8 +42,16 @@ public class GameController {
     snake.avanzar();
 
     Posicion cabeza=snake.getCabeza();
-    if(!tablero.estaDentro(cabeza)||snake.chocaConCuerpo())
-      gameOver=true;
+    if (!tablero.estaDentro(cabeza) || snake.chocaConCuerpo()) {
+      gameOver = true;
+      return;
+    }
+
+    if (comida != null && cabeza.equals(comida.getPosicion())) {
+      comida = null;
+      snake.crecer();
+      puntuacion++;
+    }
   }
 
   public void reiniciar(){ this.gameOver=false;}
