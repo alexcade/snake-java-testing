@@ -1,11 +1,14 @@
 package cat.uab.tqs.snake.controller;
 
 import cat.uab.tqs.snake.model.Direccion;
+import cat.uab.tqs.snake.model.GeneradorAleatori;
 import cat.uab.tqs.snake.model.Posicion;
 import cat.uab.tqs.snake.model.Snake;
 import cat.uab.tqs.snake.model.Tablero;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class GameControllerTest {
   // TECNICA: particion equivalente - tick sin consumo.
@@ -24,6 +27,25 @@ public class GameControllerTest {
     assertEquals(1, snake.getCuerpo().size());
     assertEquals(0, controller.getPuntuacion());
     assertEquals(new Posicion(8, 8), controller.getComida().getPosicion());
+  }
+
+  // TECNICA: transicion de estado - consumo y crecimiento diferido.
+  @Test
+  void testConsumirComidaPuntuaYProgramaCrecimiento() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 8, 8);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    controller.actualitzar();
+
+    assertEquals(1, controller.getPuntuacion());
+    assertEquals(1, snake.getCuerpo().size());
+
+    snake.avanzar();
+
+    assertEquals(2, snake.getCuerpo().size());
   }
 
   //TECNICA: Particion equivalente - inicializacion del controlador y avance basico
