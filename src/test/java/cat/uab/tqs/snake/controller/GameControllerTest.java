@@ -11,6 +11,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class GameControllerTest {
+  // TECNICA: transicion de estado - salir de game over al reiniciar.
+  @Test
+  void testReiniciarQuitaGameOver() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(9, 5, Direccion.DERECHA);
+    GameController controller = new GameController(tablero, snake);
+
+    controller.actualitzar();
+    assertTrue(controller.isGameOver());
+
+    controller.reiniciar();
+
+    assertFalse(controller.isGameOver());
+  }
+
   // TECNICA: particion equivalente - tick sin consumo.
   @Test
   void testTickSinConsumoMantieneComidaYPuntuacion() {
