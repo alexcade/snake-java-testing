@@ -1,5 +1,7 @@
 package cat.uab.tqs.snake.model;
 
+import java.util.List;
+
 public class Tablero {
     private final int ancho;
     private final int alto;
@@ -21,11 +23,11 @@ public class Tablero {
                 p.getY()>=0 && p.getY()<alto;
     }
 
-    //TECNICA: Bucles anidats per a Loop testing + Injeccio de Mock
     public Comida generarComidaLliure(Snake snake, GeneradorAleatori generador){
         if(snake==null||generador==null)
             throw new IllegalArgumentException("La serp i el generador no poden ser nuls");
 
+        List<Posicion> cuerpo = snake.getCuerpo();
         int maxIntents=ancho*alto*2;
         int intents=0;
 
@@ -34,44 +36,36 @@ public class Tablero {
             int y =generador.obtenirEnter(alto);
             Posicion candidata=new Posicion(x,y);
 
-            boolean ocupada=false;
-            //Bucle simple para provocar colision con los segmentos de la serpiente
-            for(Posicion segment : snake.getCuerpo()) {
-                if (segment.equals(candidata)) {
-                    ocupada = true;
-                    break;
-                }
-            }
-            if(!ocupada){
+            if (!cuerpo.contains(candidata)) {
                 return new Comida(candidata);
             }
             intents++;
         }
+
+        Posicion libre = buscarCasellaLliure(cuerpo);
+        if (libre != null) {
+            return new Comida(libre);
+        }
         throw new IllegalArgumentException("No s'ha trobat cap casella lliure per generar menjar");
     }
 
-    //TECNICA: Loop Testing sobre 2 bucles anidats
     public boolean hiHaCasellaLliure(Snake snake){
         if(snake==null)
             throw new IllegalArgumentException("La serp no pot ser nula");
 
-        for(int x=0;x<ancho;x++){
-            for(int y=0;y<alto;y++){
-                Posicion casella=new Posicion(x,y);
-                boolean ocupada=false;
+        return buscarCasellaLliure(snake.getCuerpo()) != null;
+    }
 
-                for(Posicion segment : snake.getCuerpo()) {
-                    if (segment.equals(casella)) {
-                        ocupada = true;
-                        break;
-                    }
+    private Posicion buscarCasellaLliure(List<Posicion> cuerpo) {
+        for (int x = 0; x < ancho; x++) {
+            for (int y = 0; y < alto; y++) {
+                Posicion casella = new Posicion(x, y);
+                if (!cuerpo.contains(casella)) {
+                    return casella;
                 }
-
-                if(!ocupada)
-                    return true; //Casella lliure trobada
             }
         }
-        return false; //Tauler ple
+        return null;
     }
 }
 
