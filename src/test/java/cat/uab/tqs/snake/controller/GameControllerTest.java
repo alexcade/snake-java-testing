@@ -48,6 +48,23 @@ public class GameControllerTest {
     assertEquals(2, snake.getCuerpo().size());
   }
 
+  @Test
+  void testReponerComidaEnCasillaLibreTrasConsumo() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    // Comida inicial, candidata ocupada por la cabeza y candidata libre.
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 6, 5, 8, 7);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    controller.actualitzar();
+
+    assertNotNull(controller.getComida());
+    Posicion nuevaPosicion = controller.getComida().getPosicion();
+    assertEquals(new Posicion(8, 7), nuevaPosicion);
+    assertFalse(snake.getCuerpo().contains(nuevaPosicion));
+  }
+
   //TECNICA: Particion equivalente - inicializacion del controlador y avance basico
   @Test
   public void testInicialitzacioIAvancDelJoc(){
