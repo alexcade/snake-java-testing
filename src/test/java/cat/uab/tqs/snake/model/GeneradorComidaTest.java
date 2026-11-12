@@ -67,6 +67,22 @@ public class GeneradorComidaTest {
     assertEquals("No s'ha trobat cap casella lliure per generar menjar", excepcion.getMessage());
   }
 
+  @Test
+  void testEncuentraLaUnicaCasillaLibreAlFinalDelRecorrido() {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(1, 0, Direccion.IZQUIERDA);
+    snake.crecer();
+    snake.avanzar();
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    snake.crecer();
+    snake.avanzar();
+    MockGeneradorAleatori generador = new MockGeneradorAleatori();
+
+    Comida comida = tablero.generarComidaLliure(snake, generador);
+
+    assertEquals(new Posicion(1, 1), comida.getPosicion());
+  }
+
   //TECNICA: Loop Tesiting / valors limit - comprobacio de caselles lliures (v2)
   @Test
   public void testHiHaCasellaLliureAmbBuclesAnidats(){
