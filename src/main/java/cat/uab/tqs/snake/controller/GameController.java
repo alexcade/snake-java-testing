@@ -60,5 +60,8 @@ public class GameController {
     snake.reiniciar();
     gameOver = false;
     puntuacion = 0;
+    if (generador != null) {
+      comida = tablero.generarComidaLliure(snake, generador);
+    }
   }
 }
