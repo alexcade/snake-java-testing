@@ -5,12 +5,105 @@ import cat.uab.tqs.snake.model.GeneradorAleatori;
 import cat.uab.tqs.snake.model.Posicion;
 import cat.uab.tqs.snake.model.Snake;
 import cat.uab.tqs.snake.model.Tablero;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class GameControllerTest {
+  // TECNICA: transicion de estado - salir de game over al reiniciar.
+  @Test
+  void testReiniciarQuitaGameOver() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(9, 5, Direccion.DERECHA);
+    GameController controller = new GameController(tablero, snake);
+
+    controller.actualitzar();
+    assertTrue(controller.isGameOver());
+
+    controller.reiniciar();
+
+    assertFalse(controller.isGameOver());
+  }
+
+  // TECNICA: transicion de estado - restaurar el estado inicial de la serpiente.
+  @Test
+  void testReiniciarRestauraSerpiente() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(3, 4, Direccion.DERECHA);
+    GameController controller = new GameController(tablero, snake);
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    snake.crecer();
+    controller.actualitzar();
+    snake.crecer();
+
+    controller.reiniciar();
+
+    assertEquals(List.of(new Posicion(3, 4)), snake.getCuerpo());
+    assertEquals(Direccion.DERECHA, snake.getDireccion());
+
+    controller.actualitzar();
+
+    assertEquals(List.of(new Posicion(4, 4)), snake.getCuerpo());
+  }
+
+  @Test
+  void testReiniciarPonePuntuacionACero() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 8, 8);
+    GameController controller = new GameController(tablero, snake, generador);
+    controller.actualitzar();
+    assertEquals(1, controller.getPuntuacion());
+
+    controller.reiniciar();
+
+    assertEquals(0, controller.getPuntuacion());
+  }
+
+  @Test
+  void testReiniciarGeneraComidaLibreParaLaSerpienteInicial() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    // Comida inicial, reposicion, cabeza restaurada y casilla libre.
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 8, 8, 5, 5, 7, 7);
+    GameController controller = new GameController(tablero, snake, generador);
+    controller.actualitzar();
+    assertEquals(new Posicion(8, 8), controller.getComida().getPosicion());
+
+    controller.reiniciar();
+
+    Posicion posicion = controller.getComida().getPosicion();
+    assertEquals(new Posicion(7, 7), posicion);
+    assertTrue(tablero.estaDentro(posicion));
+    assertFalse(snake.getCuerpo().contains(posicion));
+  }
+
+  @Test
+  void testReiniciarPartidaConComidaTrasChocar() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(8, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(10)).thenReturn(9, 5, 6, 6, 7, 7);
+    GameController controller = new GameController(tablero, snake, generador);
+    controller.actualitzar(); // Come antes de chocar con la pared.
+    controller.actualitzar();
+    assertTrue(controller.isGameOver());
+    assertEquals(1, controller.getPuntuacion());
+
+    controller.reiniciar();
+
+    assertFalse(controller.isGameOver());
+    assertEquals(0, controller.getPuntuacion());
+    assertEquals(List.of(new Posicion(8, 5)), snake.getCuerpo());
+    Posicion posicion = controller.getComida().getPosicion();
+    assertTrue(tablero.estaDentro(posicion));
+    assertFalse(snake.getCuerpo().contains(posicion));
+  }
+
   // TECNICA: particion equivalente - tick sin consumo.
   @Test
   void testTickSinConsumoMantieneComidaYPuntuacion() {
