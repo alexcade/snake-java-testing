@@ -82,6 +82,28 @@ public class GameControllerTest {
     assertFalse(snake.getCuerpo().contains(posicion));
   }
 
+  @Test
+  void testReiniciarPartidaConComidaTrasChocar() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(8, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(10)).thenReturn(9, 5, 6, 6, 7, 7);
+    GameController controller = new GameController(tablero, snake, generador);
+    controller.actualitzar(); // Come antes de chocar con la pared.
+    controller.actualitzar();
+    assertTrue(controller.isGameOver());
+    assertEquals(1, controller.getPuntuacion());
+
+    controller.reiniciar();
+
+    assertFalse(controller.isGameOver());
+    assertEquals(0, controller.getPuntuacion());
+    assertEquals(List.of(new Posicion(8, 5)), snake.getCuerpo());
+    Posicion posicion = controller.getComida().getPosicion();
+    assertTrue(tablero.estaDentro(posicion));
+    assertFalse(snake.getCuerpo().contains(posicion));
+  }
+
   // TECNICA: particion equivalente - tick sin consumo.
   @Test
   void testTickSinConsumoMantieneComidaYPuntuacion() {
