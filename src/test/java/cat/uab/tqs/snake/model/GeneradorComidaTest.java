@@ -41,6 +41,20 @@ public class GeneradorComidaTest {
     assertEquals(new Posicion(3,4), comida.getPosicion());
   }
 
+  @Test
+  void testBuscaCasillaLibreTrasAgotarIntentosAleatorios() {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(0, 0, Direccion.DERECHA);
+    snake.crecer();
+    snake.avanzar();
+    // Sin valores en la cola, el doble propone siempre (0, 0), ocupada por la cola.
+    MockGeneradorAleatori generador = new MockGeneradorAleatori();
+
+    Comida comida = tablero.generarComidaLliure(snake, generador);
+
+    assertEquals(new Posicion(0, 1), comida.getPosicion());
+  }
+
   //TECNICA: Loop Tesiting / valors limit - comprobacio de caselles lliures (v2)
   @Test
   public void testHiHaCasellaLliureAmbBuclesAnidats(){
