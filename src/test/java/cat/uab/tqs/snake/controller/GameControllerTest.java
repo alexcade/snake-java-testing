@@ -1,13 +1,92 @@
 package cat.uab.tqs.snake.controller;
 
 import cat.uab.tqs.snake.model.Direccion;
+import cat.uab.tqs.snake.model.GeneradorAleatori;
 import cat.uab.tqs.snake.model.Posicion;
 import cat.uab.tqs.snake.model.Snake;
 import cat.uab.tqs.snake.model.Tablero;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class GameControllerTest {
+  // TECNICA: particion equivalente - tick sin consumo.
+  @Test
+  void testTickSinConsumoMantieneComidaYPuntuacion() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GameController controller = new GameController(tablero, snake, limite -> 8);
+
+    assertEquals(0, controller.getPuntuacion());
+    assertEquals(new Posicion(8, 8), controller.getComida().getPosicion());
+
+    controller.actualitzar();
+
+    assertEquals(new Posicion(6, 5), snake.getCabeza());
+    assertEquals(1, snake.getCuerpo().size());
+    assertEquals(0, controller.getPuntuacion());
+    assertEquals(new Posicion(8, 8), controller.getComida().getPosicion());
+  }
+
+  // TECNICA: transicion de estado - consumo y crecimiento diferido.
+  @Test
+  void testConsumirComidaPuntuaYProgramaCrecimiento() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 8, 8);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    controller.actualitzar();
+
+    assertEquals(1, controller.getPuntuacion());
+    assertEquals(1, snake.getCuerpo().size());
+
+    snake.avanzar();
+
+    assertEquals(2, snake.getCuerpo().size());
+  }
+
+  @Test
+  void testReponerComidaEnCasillaLibreTrasConsumo() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    // Comida inicial, candidata ocupada por la cabeza y candidata libre.
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 6, 5, 8, 7);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    controller.actualitzar();
+
+    assertNotNull(controller.getComida());
+    Posicion nuevaPosicion = controller.getComida().getPosicion();
+    assertEquals(new Posicion(8, 7), nuevaPosicion);
+    assertFalse(snake.getCuerpo().contains(nuevaPosicion));
+  }
+
+  // TECNICA: transicion de estado - dos consumos consecutivos.
+  @Test
+  void testAcumularPuntuacionEnConsumosSucesivos() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 7, 5, 8, 5);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    assertEquals(0, controller.getPuntuacion());
+
+    controller.actualitzar();
+
+    assertEquals(1, controller.getPuntuacion());
+    assertEquals(new Posicion(7, 5), controller.getComida().getPosicion());
+
+    controller.actualitzar();
+
+    assertEquals(2, controller.getPuntuacion());
+    assertEquals(new Posicion(8, 5), controller.getComida().getPosicion());
+  }
+
   //TECNICA: Particion equivalente - inicializacion del controlador y avance basico
   @Test
   public void testInicialitzacioIAvancDelJoc(){
