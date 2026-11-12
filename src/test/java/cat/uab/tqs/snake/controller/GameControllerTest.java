@@ -5,6 +5,7 @@ import cat.uab.tqs.snake.model.GeneradorAleatori;
 import cat.uab.tqs.snake.model.Posicion;
 import cat.uab.tqs.snake.model.Snake;
 import cat.uab.tqs.snake.model.Tablero;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -24,6 +25,27 @@ public class GameControllerTest {
     controller.reiniciar();
 
     assertFalse(controller.isGameOver());
+  }
+
+  // TECNICA: transicion de estado - restaurar el estado inicial de la serpiente.
+  @Test
+  void testReiniciarRestauraSerpiente() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(3, 4, Direccion.DERECHA);
+    GameController controller = new GameController(tablero, snake);
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    snake.crecer();
+    controller.actualitzar();
+    snake.crecer();
+
+    controller.reiniciar();
+
+    assertEquals(List.of(new Posicion(3, 4)), snake.getCuerpo());
+    assertEquals(Direccion.DERECHA, snake.getDireccion());
+
+    controller.actualitzar();
+
+    assertEquals(List.of(new Posicion(4, 4)), snake.getCuerpo());
   }
 
   // TECNICA: particion equivalente - tick sin consumo.
