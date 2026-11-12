@@ -65,6 +65,28 @@ public class GameControllerTest {
     assertFalse(snake.getCuerpo().contains(nuevaPosicion));
   }
 
+  // TECNICA: transicion de estado - dos consumos consecutivos.
+  @Test
+  void testAcumularPuntuacionEnConsumosSucesivos() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(10)).thenReturn(6, 5, 7, 5, 8, 5);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    assertEquals(0, controller.getPuntuacion());
+
+    controller.actualitzar();
+
+    assertEquals(1, controller.getPuntuacion());
+    assertEquals(new Posicion(7, 5), controller.getComida().getPosicion());
+
+    controller.actualitzar();
+
+    assertEquals(2, controller.getPuntuacion());
+    assertEquals(new Posicion(8, 5), controller.getComida().getPosicion());
+  }
+
   //TECNICA: Particion equivalente - inicializacion del controlador y avance basico
   @Test
   public void testInicialitzacioIAvancDelJoc(){
