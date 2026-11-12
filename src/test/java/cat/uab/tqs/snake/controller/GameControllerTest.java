@@ -8,6 +8,24 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GameControllerTest {
+  // TECNICA: particion equivalente - tick sin consumo.
+  @Test
+  void testTickSinConsumoMantieneComidaYPuntuacion() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GameController controller = new GameController(tablero, snake, limite -> 8);
+
+    assertEquals(0, controller.getPuntuacion());
+    assertEquals(new Posicion(8, 8), controller.getComida().getPosicion());
+
+    controller.actualitzar();
+
+    assertEquals(new Posicion(6, 5), snake.getCabeza());
+    assertEquals(1, snake.getCuerpo().size());
+    assertEquals(0, controller.getPuntuacion());
+    assertEquals(new Posicion(8, 8), controller.getComida().getPosicion());
+  }
+
   //TECNICA: Particion equivalente - inicializacion del controlador y avance basico
   @Test
   public void testInicialitzacioIAvancDelJoc(){
