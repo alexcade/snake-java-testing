@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Snake {
+    private final Posicion posicionInicial;
+    private final Direccion direccionInicial;
     private int x;
     private int y;
     private Direccion direccion;
@@ -11,11 +13,22 @@ public class Snake {
     private boolean debeCrecer=false;
 
     public Snake(int x, int y, Direccion direccion){
+        this.posicionInicial = new Posicion(x, y);
+        this.direccionInicial = direccion;
         this.x = x;
         this.y = y;
         this.direccion = direccion;
         this.cuerpo = new ArrayList<>();
-        this.cuerpo.add(new Posicion(x, y));
+        this.cuerpo.add(posicionInicial);
+    }
+
+    public void reiniciar() {
+        x = posicionInicial.getX();
+        y = posicionInicial.getY();
+        direccion = direccionInicial;
+        cuerpo.clear();
+        cuerpo.add(posicionInicial);
+        debeCrecer = false;
     }
 
     public List<Posicion> getCuerpo() {
