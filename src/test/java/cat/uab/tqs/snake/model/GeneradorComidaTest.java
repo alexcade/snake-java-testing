@@ -41,6 +41,7 @@ public class GeneradorComidaTest {
     assertEquals(new Posicion(3,4), comida.getPosicion());
   }
 
+  // TECNICA: Mock / Test Double - propuestas ocupadas que fuerzan la busqueda exhaustiva
   @Test
   void testBuscaCasillaLibreTrasAgotarIntentosAleatorios() {
     Tablero tablero = new Tablero(2, 2);
@@ -55,6 +56,7 @@ public class GeneradorComidaTest {
     assertEquals(new Posicion(0, 1), comida.getPosicion());
   }
 
+  // CASO DE PRUEBA: la generacion de comida falla si todas las casillas estan ocupadas
   @Test
   void testGenerarComidaLanzaExcepcionSiElTableroEstaLleno() {
     Tablero tablero = new Tablero(1, 1);
@@ -67,6 +69,7 @@ public class GeneradorComidaTest {
     assertEquals("No s'ha trobat cap casella lliure per generar menjar", excepcion.getMessage());
   }
 
+  // TECNICA: Loop testing - unica casilla libre en la ultima iteracion del recorrido
   @Test
   void testEncuentraLaUnicaCasillaLibreAlFinalDelRecorrido() {
     Tablero tablero = new Tablero(2, 2);

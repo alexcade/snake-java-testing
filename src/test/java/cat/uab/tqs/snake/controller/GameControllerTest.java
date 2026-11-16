@@ -48,6 +48,7 @@ public class GameControllerTest {
     assertEquals(List.of(new Posicion(4, 4)), snake.getCuerpo());
   }
 
+  // CASO DE PRUEBA: reinicio de la puntuacion despues de consumir comida
   @Test
   void testReiniciarPonePuntuacionACero() {
     Tablero tablero = new Tablero(10, 10);
@@ -63,6 +64,7 @@ public class GameControllerTest {
     assertEquals(0, controller.getPuntuacion());
   }
 
+  // CASO DE PRUEBA: al reiniciar se descarta la casilla de la cabeza restaurada
   @Test
   void testReiniciarGeneraComidaLibreParaLaSerpienteInicial() {
     Tablero tablero = new Tablero(10, 10);
@@ -82,6 +84,7 @@ public class GameControllerTest {
     assertFalse(snake.getCuerpo().contains(posicion));
   }
 
+  // TECNICA: Transicion de estado - de game over a una partida nueva tras puntuar
   @Test
   void testReiniciarPartidaConComidaTrasChocar() {
     Tablero tablero = new Tablero(10, 10);
@@ -141,6 +144,7 @@ public class GameControllerTest {
     assertEquals(2, snake.getCuerpo().size());
   }
 
+  // TECNICA: Mock / Test Double - reposicion de comida tras descartar una casilla ocupada
   @Test
   void testReponerComidaEnCasillaLibreTrasConsumo() {
     Tablero tablero = new Tablero(10, 10);
