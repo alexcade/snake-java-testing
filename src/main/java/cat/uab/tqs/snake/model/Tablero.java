@@ -75,5 +75,21 @@ public class Tablero {
         }
         return null;
     }
+
+    public int contarCasellesLliures(Snake snake) {
+        if (snake == null)
+            throw new IllegalArgumentException("La serp no pot ser nula");
+
+        List<Posicion> cuerpo = snake.getCuerpo();
+        int lliures = 0;
+        for (int x = 0; x < ancho; x++) {
+            for (int y = 0; y < alto; y++) {
+                if (!cuerpo.contains(new Posicion(x, y))) {
+                    lliures++;
+                }
+            }
+        }
+        return lliures;
+    }
 }
 

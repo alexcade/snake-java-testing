@@ -128,4 +128,31 @@ public class TableroTest {
         Tablero tablero = new Tablero(20, 20);
         assertEquals(esperado, tablero.estaDentro(new Posicion(x, y)));
     }
+
+    // TECNICA: Loop Testing (2n bucle anidado) - Comptar caselles lliures (v1 RED)
+    @Test
+    public void testContarCasellesLliuresAmbBuclesAnidats() {
+        Tablero tablero = new Tablero(3, 3); // 9 caselles totals
+        Snake snake = new Snake(1, 1, Direccion.DERECHA); // Ocupa 1 casella
+
+        // Tablero amb 1 casella ocupada -> 8 lliures
+        assertEquals(8, tablero.contarCasellesLliures(snake));
+
+        // Creixem 1 posicio -> 7 lliures
+        snake.crecer();
+        snake.avanzar();
+        assertEquals(7, tablero.contarCasellesLliures(snake));
+    }
+
+    // TECNICA: Disseny per Contracte (DbC) i Caixa Blanca - Precondicions nules a Tablero
+    @Test
+    public void testPrecondicionsNulesTablero() {
+        Tablero tablero = new Tablero(5, 5);
+        Snake snake = new Snake(1, 1, Direccion.DERECHA);
+
+        assertThrows(IllegalArgumentException.class, () -> tablero.hiHaCasellaLliure(null));
+        assertThrows(IllegalArgumentException.class, () -> tablero.contarCasellesLliures(null));
+        assertThrows(IllegalArgumentException.class, () -> tablero.generarComidaLliure(null, limite -> 0));
+        assertThrows(IllegalArgumentException.class, () -> tablero.generarComidaLliure(snake, null));
+    }
 }
