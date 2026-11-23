@@ -12,7 +12,10 @@ public class Snake {
     private final List<Posicion> cuerpo;
     private boolean debeCrecer=false;
 
-    public Snake(int x, int y, Direccion direccion){
+    public Snake(int x, int y, Direccion direccion) {
+        if (direccion == null) {
+            throw new IllegalArgumentException("La direccio inicial no pot ser nul·la");
+        }
         this.posicionInicial = new Posicion(x, y);
         this.direccionInicial = direccion;
         this.x = x;

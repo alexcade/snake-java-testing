@@ -53,4 +53,12 @@ public class PosicionTest {
         assertFalse(pos.equals(otroObjeto));
     }
 
+    // TECNICA: Caixa Blanca - Cobertura de hashCode()
+    @Test
+    public void testHashCodePosicionesIguales() {
+        Posicion p1 = new Posicion(3, 7);
+        Posicion p2 = new Posicion(3, 7);
+        assertEquals(p1.hashCode(), p2.hashCode());
+    }
+
 }

@@ -223,4 +223,41 @@ public class GameControllerTest {
     org.mockito.Mockito.verify(mockTablero, org.mockito.Mockito.times(1))
         .estaDentro(org.mockito.ArgumentMatchers.any(Posicion.class));
   }
+
+  // TECNICA: Disseny per Contracte (DbC) - Precondicions nul·les al controlador
+  @Test
+  void testConstructorGameControllerNullLlançaExcepcio() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+
+    assertThrows(IllegalArgumentException.class, () -> new GameController(null, snake));
+    assertThrows(IllegalArgumentException.class, () -> new GameController(tablero, null));
+  }
+
+  // TECNICA: Caixa Blanca (Path Coverage) - Actualitzar en Game Over i autocol·lisió
+  @Test
+  void testActualitzarEnGameOverYAutocolisio() {
+    Tablero tablero = new Tablero(10, 10);
+    Snake snake = new Snake(5, 5, Direccion.DERECHA);
+    GameController controller = new GameController(tablero, snake);
+
+    // Fem créixer la serp fins a 5 segments i la fem xocar amb si mateixa
+    for (int i = 0; i < 4; i++) {
+      snake.crecer();
+      controller.actualitzar();
+    }
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.IZQUIERDA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ABAJO);
+    controller.actualitzar();
+
+    assertTrue(controller.isGameOver());
+    Posicion posFinal = snake.getCabeza();
+
+    // Cridar a actualitzar() un cop en Game Over no mou la serp (branca return inicial)
+    controller.actualitzar();
+    assertEquals(posFinal, snake.getCabeza());
+  }
 }
