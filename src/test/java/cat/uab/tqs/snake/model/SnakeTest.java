@@ -205,5 +205,18 @@ public class SnakeTest {
         assertEquals(new Posicion(xEsperada, yEsperada), s.getCabeza());
         assertEquals(longitudEsperada, s.getCuerpo().size());
     }
+
+    // TECNICA: Disseny per Contracte (DbC) - Direccio inicial nul·la llança excepció
+    @Test
+    public void testConstructorSnakeDireccionNullLlançaExcepcio() {
+        assertThrows(IllegalArgumentException.class, () -> new Snake(5, 5, null));
+    }
+
+    // TECNICA: Caixa Blanca (Decision/Condition Coverage) - cambiarDireccion amb null
+    @Test
+    public void testCambiarDireccionNullNoModificaRumbo() {
+        snake.cambiarDireccion(null);
+        assertEquals(Direccion.DERECHA, snake.getDireccion());
+    }
 }
 

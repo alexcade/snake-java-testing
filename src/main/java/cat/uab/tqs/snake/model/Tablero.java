@@ -75,5 +75,11 @@ public class Tablero {
         }
         return null;
     }
+
+    public int contarCasellesLliures(Snake snake) {
+        if (snake == null)
+            throw new IllegalArgumentException("La serp no pot ser nula");
+        return -1; // Retornem -1 per provocar RED v1
+    }
 }
 
