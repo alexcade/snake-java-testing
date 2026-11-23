@@ -1,6 +1,8 @@
 package cat.uab.tqs.snake.model;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
+import static org.mockito.Mockito.*;
 
 
 public class TableroTest {
@@ -50,4 +52,60 @@ public class TableroTest {
 
         assertFalse(tablero.estaDentro(posicion));
     }
+
+    // MOCK PROPIO MANUAL #2 (Sin Mockito) para simular casillas bloqueadas en el Modelo
+    private static class MockValidadorCasella implements ValidadorCasella {
+        private boolean bloquejada = false;
+
+        public void setBloquejada(boolean bloquejada) {
+            this.bloquejada = bloquejada;
+        }
+
+        @Override
+        public boolean esCasellaBloquejada(Posicion p) {
+            return this.bloquejada;
+        }
+    }
+
+    // TECNICA: Mock Object manual al Model - Casella bloquejada fora de joc (v1 RED)
+    @Test
+    public void testEstaDentroAmbMockValidadorCasellaBloquejada() {
+        MockValidadorCasella mockValidador = new MockValidadorCasella();
+        mockValidador.setBloquejada(true);
+
+        Tablero tablero = new Tablero(10, 10, mockValidador);
+
+        // Encara que (5,5) estigui dins els limits, el mock indica que esta bloquejada
+        assertFalse(tablero.estaDentro(new Posicion(5, 5)));
+    }
+
+    // TECNICA: Mock Object manual al Model (v2) - Casella lliure al validador permet el pas
+    @Test
+    public void testEstaDentroAmbMockValidadorCasellaLliure() {
+        MockValidadorCasella mockValidador = new MockValidadorCasella();
+        mockValidador.setBloquejada(false);
+
+        Tablero tablero = new Tablero(10, 10, mockValidador);
+
+        assertTrue(tablero.estaDentro(new Posicion(5, 5)));
+    }
+
+    // TECNICA: Mock Object amb Mockito al Model (#3 al Model) - Aillament de Snake a Tablero
+    @Test
+    public void testHiHaCasellaLliureAmbMockSnake() {
+        Tablero tablero = new Tablero(2, 2);
+        Snake mockSnake = mock(Snake.class);
+
+        // Simulem que el cos de la serp ocupa les 4 caselles del tauler 2x2
+        when(mockSnake.getCuerpo()).thenReturn(List.of(
+            new Posicion(0, 0),
+            new Posicion(0, 1),
+            new Posicion(1, 0),
+            new Posicion(1, 1)
+        ));
+
+        assertFalse(tablero.hiHaCasellaLliure(mockSnake));
+        verify(mockSnake, times(1)).getCuerpo();
+    }
+
 }
