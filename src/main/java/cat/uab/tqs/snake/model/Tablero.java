@@ -5,12 +5,18 @@ import java.util.List;
 public class Tablero {
     private final int ancho;
     private final int alto;
+    private final ValidadorCasella validador;
 
     public Tablero(int ancho, int alto) {
+        this(ancho, alto, null);
+    }
+
+    public Tablero(int ancho, int alto, ValidadorCasella validador) {
         if (ancho <= 0 || alto <= 0)
             throw new IllegalArgumentException("Las dimensiones deben ser positivas");
         this.ancho = ancho;
         this.alto = alto;
+        this.validador = validador;
     }
 
     public int getAncho() { return ancho;}

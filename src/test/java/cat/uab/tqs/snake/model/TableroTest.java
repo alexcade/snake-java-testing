@@ -50,4 +50,32 @@ public class TableroTest {
 
         assertFalse(tablero.estaDentro(posicion));
     }
+
+    // MOCK PROPIO MANUAL #2 (Sin Mockito) para simular casillas bloqueadas en el Modelo
+    private static class MockValidadorCasella implements ValidadorCasella {
+        private boolean bloquejada = false;
+
+        public void setBloquejada(boolean bloquejada) {
+            this.bloquejada = bloquejada;
+        }
+
+        @Override
+        public boolean esCasellaBloquejada(Posicion p) {
+            return this.bloquejada;
+        }
+    }
+
+    // TECNICA: Mock Object manual al Model - Casella bloquejada fora de joc (v1 RED)
+    @Test
+    public void testEstaDentroAmbMockValidadorCasellaBloquejada() {
+        MockValidadorCasella mockValidador = new MockValidadorCasella();
+        mockValidador.setBloquejada(true);
+
+        Tablero tablero = new Tablero(10, 10, mockValidador);
+
+        // Encara que (5,5) estigui dins els limits, el mock indica que esta bloquejada
+        assertFalse(tablero.estaDentro(new Posicion(5, 5)));
+    }
+
+
 }
