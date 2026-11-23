@@ -3,6 +3,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import static org.mockito.Mockito.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 
 public class TableroTest {
@@ -108,4 +110,22 @@ public class TableroTest {
         verify(mockSnake, times(1)).getCuerpo();
     }
 
+    // TECNICA: Data-Driven Testing (2n metode de baix nivell) - Particions i valors limit a estaDentro
+    @ParameterizedTest(name = "Tauler 20x20 amb posicio ({0}, {1}) -> esperat: {2}")
+    @CsvSource({
+        "0, 0, true",      // Limit inferior exacte
+        "19, 19, true",    // Limit superior exacte
+        "0, 19, true",     // Cantonada superior esquerra
+        "19, 0, true",     // Cantonada inferior dreta
+        "10, 10, true",    // Particio equivalent interior
+        "-1, 5, false",    // Frontera fora per l'esquerra
+        "5, -1, false",    // Frontera fora per baix
+        "20, 10, false",   // Frontera fora per la dreta
+        "10, 20, false",   // Frontera fora per dalt
+        "20, 20, false"    // Frontera fora en ambdues coordenades
+    })
+    public void testEstaDentroDataDriven(int x, int y, boolean esperado) {
+        Tablero tablero = new Tablero(20, 20);
+        assertEquals(esperado, tablero.estaDentro(new Posicion(x, y)));
+    }
 }
