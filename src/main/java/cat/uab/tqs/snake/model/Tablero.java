@@ -23,10 +23,12 @@ public class Tablero {
     public int getAlto() { return alto;}
 
     public boolean estaDentro(Posicion p) {
-        if(p==null)
+        if (p == null)
             return false;
-        return p.getX()>=0 && p.getX()<ancho &&
-                p.getY()>=0 && p.getY()<alto;
+        if (validador != null && validador.esCasellaBloquejada(p))
+            return false;
+        return p.getX() >= 0 && p.getX() < ancho &&
+            p.getY() >= 0 && p.getY() < alto;
     }
 
     public Comida generarComidaLliure(Snake snake, GeneradorAleatori generador){
