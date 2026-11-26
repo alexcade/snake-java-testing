@@ -9,6 +9,7 @@ public class Snake {
     private int x;
     private int y;
     private Direccion direccion;
+    private Direccion direccionUltimoMovimiento;
     private final List<Posicion> cuerpo;
     private boolean debeCrecer=false;
 
@@ -21,6 +22,7 @@ public class Snake {
         this.x = x;
         this.y = y;
         this.direccion = direccion;
+        this.direccionUltimoMovimiento = direccion;
         this.cuerpo = new ArrayList<>();
         this.cuerpo.add(posicionInicial);
     }
@@ -29,6 +31,7 @@ public class Snake {
         x = posicionInicial.getX();
         y = posicionInicial.getY();
         direccion = direccionInicial;
+        direccionUltimoMovimiento = direccionInicial;
         cuerpo.clear();
         cuerpo.add(posicionInicial);
         debeCrecer = false;
@@ -55,6 +58,7 @@ public class Snake {
             case ARRIBA -> this.y++;
             case ABAJO ->this. y--;
         }
+        direccionUltimoMovimiento = direccion;
 
         //Inserta la nueva cabeza al inicio del cuerpo y descarta la cola antigua
         cuerpo.add(0, new Posicion(this.x,this.y));
@@ -69,10 +73,10 @@ public class Snake {
         if(nuevaDireccion==null)
             return;
         boolean esOpuesta =
-                (direccion == Direccion.DERECHA && nuevaDireccion == Direccion.IZQUIERDA) ||
-                        (direccion == Direccion.IZQUIERDA && nuevaDireccion == Direccion.DERECHA) ||
-                        (direccion == Direccion.ARRIBA && nuevaDireccion == Direccion.ABAJO) ||
-                        (direccion == Direccion.ABAJO && nuevaDireccion == Direccion.ARRIBA);
+                (direccionUltimoMovimiento == Direccion.DERECHA && nuevaDireccion == Direccion.IZQUIERDA) ||
+                        (direccionUltimoMovimiento == Direccion.IZQUIERDA && nuevaDireccion == Direccion.DERECHA) ||
+                        (direccionUltimoMovimiento == Direccion.ARRIBA && nuevaDireccion == Direccion.ABAJO) ||
+                        (direccionUltimoMovimiento == Direccion.ABAJO && nuevaDireccion == Direccion.ARRIBA);
 
         if (!esOpuesta) {
             direccion = nuevaDireccion;
