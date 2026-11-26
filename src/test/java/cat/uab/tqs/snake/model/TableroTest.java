@@ -8,6 +8,21 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 
 public class TableroTest {
+    // TECNICA: valor limite / Mockito - la unica casilla no ocupada esta bloqueada.
+    @Test
+    void testHiHaCasellaLliureEsFalseSiSoloQuedanBloqueadas() {
+        Posicion bloqueada = new Posicion(1, 0);
+        ValidadorCasella validador = mock(ValidadorCasella.class);
+        when(validador.esCasellaBloquejada(bloqueada)).thenReturn(true);
+        Tablero tablero = new Tablero(2, 1, validador);
+        Snake snake = new Snake(0, 0, Direccion.DERECHA);
+
+        assertFalse(snake.getCuerpo().contains(bloqueada));
+        assertFalse(tablero.estaDentro(bloqueada));
+        assertEquals(0, tablero.contarCasellesLliures(snake));
+        assertFalse(tablero.hiHaCasellaLliure(snake));
+    }
+
     // TECNICA: particion equivalente / Mockito - casilla bloqueada y no ocupada.
     @Test
     void testContarCasellesLliuresExcluyeCasillaBloqueada() {
