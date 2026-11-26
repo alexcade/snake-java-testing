@@ -8,6 +8,63 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.util.List;
 
 public class SnakeTest {
+    // TECNICA: Loop Testing - longitudes 1 y 3: retorno previo al for, cero iteraciones.
+    @Test
+    void testLoopAutocolisionNoEntraConCuerpoCorto() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        assertFalse(s.chocaConCuerpo());
+        avanzarCreciendo(s, Direccion.DERECHA, 2);
+        assertEquals(3, s.getCuerpo().size());
+        assertFalse(s.chocaConCuerpo());
+    }
+
+    // TECNICA: Loop Testing - minimo alcanzable (3), siguiente (4) y recorrido mayor (11).
+    @ParameterizedTest(name = "Sin colision: longitud={0}, iteraciones={1}")
+    @CsvSource({"4, 3", "5, 4", "12, 11"})
+    void testLoopAutocolisionRecorreCuerpoSinCoincidencias(int longitud, int iteraciones) {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        avanzarCreciendo(s, Direccion.DERECHA, longitud - 1);
+
+        assertEquals(iteraciones, s.getCuerpo().size() - 1);
+        assertFalse(s.chocaConCuerpo());
+    }
+
+    // TECNICA: Loop Testing - primera coincidencia posible (i=4), intermedia (6) y final (8).
+    @ParameterizedTest(name = "Colision: prefijo={0}, rectangulo={1}x{2}, iteraciones={3}, longitud={4}")
+    @CsvSource({
+        "0, 1, 1, 4, 5",
+        "8, 1, 1, 4, 13",
+        "6, 2, 1, 6, 13",
+        "0, 3, 1, 8, 9"
+    })
+    void testLoopAutocolisionSaleEnDistintasPosiciones(
+        int prefijo, int ancho, int alto, int iteraciones, int longitud) {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        avanzarCreciendo(s, Direccion.DERECHA, prefijo);
+        avanzarCreciendo(s, Direccion.DERECHA, ancho);
+        avanzarCreciendo(s, Direccion.ARRIBA, alto);
+        avanzarCreciendo(s, Direccion.IZQUIERDA, ancho);
+        avanzarCreciendo(s, Direccion.ABAJO, alto - 1);
+        assertFalse(s.chocaConCuerpo());
+
+        avanzarCreciendo(s, Direccion.ABAJO, 1);
+
+        List<Posicion> cuerpo = s.getCuerpo();
+        assertEquals(longitud, cuerpo.size());
+        assertEquals(new Posicion(5 + prefijo, 5), s.getCabeza());
+        // Comprueba la primera repeticion de la cabeza en el cuerpo construido con movimientos reales.
+        assertEquals(iteraciones, cuerpo.subList(1, cuerpo.size()).indexOf(s.getCabeza()) + 1);
+        assertTrue(s.chocaConCuerpo());
+    }
+
+    private void avanzarCreciendo(Snake s, Direccion direccion, int pasos) {
+        s.cambiarDireccion(direccion);
+        for (int i = 0; i < pasos; i++) {
+            s.crecer();
+            s.avanzar();
+        }
+    }
+
     // TECNICA: transicion de estado - varios cambios entre desplazamientos reales.
     @ParameterizedTest
     @CsvSource({

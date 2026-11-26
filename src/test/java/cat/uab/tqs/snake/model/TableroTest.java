@@ -8,6 +8,136 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 
 public class TableroTest {
+    // TECNICA: Loop Testing - minimo 1x1: una iteracion exterior e interior, sin resultado.
+    @Test
+    void testLoopBuscarCasillaLibreEnTableroMinimoOcupado() {
+        Tablero tablero = new Tablero(1, 1);
+        Snake snake = new Snake(0, 0, Direccion.DERECHA);
+
+        assertFalse(tablero.hiHaCasellaLliure(snake));
+        assertThrows(IllegalArgumentException.class,
+            () -> tablero.generarComidaLliure(snake, limite -> 0));
+    }
+
+    // TECNICA: Loop Testing - busqueda 3x2: libre en visitas 1 (inicio), 3 (intermedia) y 6 (final).
+    @ParameterizedTest(name = "Busqueda 3x2: prefijo ocupado={0}, primera libre=({1},{2})")
+    @CsvSource({"0, 0, 0", "2, 1, 0", "5, 2, 1"})
+    void testLoopBuscarCasillaLibreAlInicioIntermedioYFinal(int prefijo, int x, int y) {
+        Tablero tablero = new Tablero(3, 2);
+        Snake snake = prefijo == 0
+            ? new Snake(2, 1, Direccion.DERECHA)
+            : crearSnakeEnRectangulo(prefijo);
+        // Fuerza todos los intentos aleatorios sobre una casilla ocupada.
+        GeneradorAleatori generador = limite -> prefijo == 0 ? limite - 1 : 0;
+
+        assertTrue(tablero.hiHaCasellaLliure(snake));
+        Comida comida = tablero.generarComidaLliure(snake, generador);
+
+        assertEquals(new Posicion(x, y), comida.getPosicion());
+        assertTrue(tablero.estaDentro(comida.getPosicion()));
+        assertFalse(snake.getCuerpo().contains(comida.getPosicion()));
+    }
+
+    // TECNICA: Loop Testing - recorrido completo 3x2: tres vueltas exteriores, dos interiores por vuelta.
+    @Test
+    void testLoopBuscarCasillaLibreAgotaRectanguloCompleto() {
+        Tablero tablero = new Tablero(3, 2);
+        Snake snake = crearSnakeEnRectangulo(6);
+
+        assertFalse(tablero.hiHaCasellaLliure(snake));
+        assertThrows(IllegalArgumentException.class,
+            () -> tablero.generarComidaLliure(snake, limite -> 0));
+    }
+
+    // TECNICA: Loop Testing - rectangular 2x3: agota la primera columna y sale en la visita 4.
+    @Test
+    void testLoopBuscarCasillaLibreCambiaDeColumnaEnRectanguloAlto() {
+        Tablero tablero = new Tablero(2, 3);
+        Snake snake = new Snake(0, 0, Direccion.ARRIBA);
+        for (int i = 0; i < 2; i++) {
+            snake.crecer();
+            snake.avanzar();
+        }
+
+        assertTrue(tablero.hiHaCasellaLliure(snake));
+        Comida comida = tablero.generarComidaLliure(snake, limite -> 0);
+
+        assertEquals(new Posicion(1, 0), comida.getPosicion());
+    }
+
+    // TECNICA: Loop Testing - salta ocupada y dos bloqueadas; encuentra libre en la visita 4.
+    @Test
+    void testLoopBuscarCasillaLibreSaltaBloqueadasEntreColumnas() {
+        ValidadorCasella validador = mock(ValidadorCasella.class);
+        when(validador.esCasellaBloquejada(new Posicion(0, 1))).thenReturn(true);
+        when(validador.esCasellaBloquejada(new Posicion(1, 0))).thenReturn(true);
+        Tablero tablero = new Tablero(3, 2, validador);
+        Snake snake = new Snake(0, 0, Direccion.DERECHA);
+
+        assertTrue(tablero.hiHaCasellaLliure(snake));
+        Comida comida = tablero.generarComidaLliure(snake, limite -> 0);
+
+        assertEquals(new Posicion(1, 1), comida.getPosicion());
+        assertTrue(tablero.estaDentro(comida.getPosicion()));
+    }
+
+    // TECNICA: Loop Testing - contador minimo: una vuelta exterior e interior, cero libres.
+    @Test
+    void testLoopContarCasillasLibresEnTableroMinimo() {
+        Tablero tablero = new Tablero(1, 1);
+        Snake snake = new Snake(0, 0, Direccion.DERECHA);
+
+        assertEquals(0, tablero.contarCasellesLliures(snake));
+    }
+
+    // TECNICA: Loop Testing - recorrido 3x2 completo con varias, ocupacion parcial, una y cero libres.
+    @ParameterizedTest(name = "Contador 3x2: ocupadas={0}, libres={1}")
+    @CsvSource({"1, 5", "3, 3", "5, 1", "6, 0"})
+    void testLoopContarCasillasLibresEnRectangulo(int ocupadas, int libres) {
+        Tablero tablero = new Tablero(3, 2);
+        Snake snake = crearSnakeEnRectangulo(ocupadas);
+
+        assertEquals(ocupadas, snake.getCuerpo().size());
+        assertEquals(libres, tablero.contarCasellesLliures(snake));
+    }
+
+    // TECNICA: Loop Testing - dos vueltas exteriores, tres interiores; primera columna ocupada.
+    @Test
+    void testLoopContarCasillasLibresEnRectanguloAlto() {
+        Tablero tablero = new Tablero(2, 3);
+        Snake snake = new Snake(0, 0, Direccion.ARRIBA);
+        for (int i = 0; i < 2; i++) {
+            snake.crecer();
+            snake.avanzar();
+        }
+
+        assertEquals(3, tablero.contarCasellesLliures(snake));
+    }
+
+    // TECNICA: Loop Testing - seis visitas: dos ocupadas, dos bloqueadas y dos libres.
+    @Test
+    void testLoopContarCasillasLibresExcluyeBloqueadasEnRectangulo() {
+        ValidadorCasella validador = mock(ValidadorCasella.class);
+        when(validador.esCasellaBloquejada(new Posicion(1, 0))).thenReturn(true);
+        when(validador.esCasellaBloquejada(new Posicion(2, 1))).thenReturn(true);
+        Tablero tablero = new Tablero(3, 2, validador);
+        Snake snake = crearSnakeEnRectangulo(2);
+
+        assertEquals(2, tablero.contarCasellesLliures(snake));
+    }
+
+    private Snake crearSnakeEnRectangulo(int longitud) {
+        Snake snake = new Snake(0, 0, Direccion.ARRIBA);
+        Direccion[] recorrido = {Direccion.ARRIBA, Direccion.DERECHA,
+            Direccion.ABAJO, Direccion.DERECHA, Direccion.ARRIBA};
+        for (int i = 1; i < longitud; i++) {
+            snake.cambiarDireccion(recorrido[i - 1]);
+            snake.crecer();
+            snake.avanzar();
+        }
+        return snake;
+    }
+
     // TECNICA: particion equivalente / Mockito - rechazar candidata bloqueada y reintentar.
     @Test
     void testGenerarComidaDescartaCandidataBloqueada() {
