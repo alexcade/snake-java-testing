@@ -50,9 +50,14 @@ public class GameController {
     }
 
     if (comida != null && cabeza.equals(comida.getPosicion())) {
-      comida = tablero.generarComidaLliure(snake, generador);
-      snake.crecer();
       puntuacion++;
+      if (!tablero.hiHaCasellaLliure(snake)) {
+        comida = null;
+        gameOver = true;
+        return;
+      }
+      snake.crecer();
+      comida = tablero.generarComidaLliure(snake, generador);
     }
   }
 

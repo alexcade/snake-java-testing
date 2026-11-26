@@ -12,6 +12,113 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class GameControllerTest {
+  // TECNICA: transicion de estado - el consumo terminal no deja crecimiento diferido.
+  @Test
+  void testUltimoConsumoNoDejaCrecimientoPendiente() {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(0, 0, Direccion.DERECHA);
+    var coordenadas = List.of(1, 0, 1, 1, 0, 1, 0, 0).iterator();
+    GameController controller = new GameController(tablero, snake, limite -> coordenadas.next());
+
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.IZQUIERDA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ABAJO);
+    controller.actualitzar();
+
+    assertEquals(List.of(new Posicion(0, 0), new Posicion(0, 1),
+        new Posicion(1, 1), new Posicion(1, 0)), snake.getCuerpo());
+    assertEquals(4, controller.getPuntuacion());
+    assertTrue(controller.isGameOver());
+    assertNull(controller.getComida());
+    assertFalse(tablero.hiHaCasellaLliure(snake));
+
+    // Sonda del Model, no un tick de partida: avanzar hacia la cola debe conservar
+    // la longitud. Si quedara crecimiento pendiente, aparecerian cinco segmentos.
+    snake.cambiarDireccion(Direccion.DERECHA);
+    snake.avanzar();
+
+    assertEquals(4, snake.getCuerpo().size());
+    assertEquals(List.of(new Posicion(1, 0), new Posicion(0, 0),
+        new Posicion(0, 1), new Posicion(1, 1)), snake.getCuerpo());
+  }
+
+  // TECNICA: transicion de estado y valor limite - consumo con el tablero completo.
+  @Test
+  void testConsumirUltimaComidaTerminaPartidaAlLlenarTablero() {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(0, 0, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(2)).thenReturn(1, 0, 1, 1, 0, 1, 0, 0);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    controller.actualitzar(); // Come en (1, 0).
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    controller.actualitzar(); // Come en (1, 1).
+    snake.cambiarDireccion(Direccion.IZQUIERDA);
+    controller.actualitzar(); // Come en (0, 1), con crecimiento pendiente.
+    snake.cambiarDireccion(Direccion.ABAJO);
+
+    assertEquals(3, snake.getCuerpo().size());
+    assertEquals(3, controller.getPuntuacion());
+    assertEquals(new Posicion(0, 0), controller.getComida().getPosicion());
+    assertTrue(tablero.hiHaCasellaLliure(snake));
+    assertFalse(controller.isGameOver());
+
+    assertDoesNotThrow(controller::actualitzar);
+
+    assertEquals(List.of(new Posicion(0, 0), new Posicion(0, 1),
+        new Posicion(1, 1), new Posicion(1, 0)), snake.getCuerpo());
+    assertEquals(4, controller.getPuntuacion());
+    assertTrue(controller.isGameOver());
+    assertNull(controller.getComida());
+    assertFalse(tablero.hiHaCasellaLliure(snake));
+    org.mockito.Mockito.verify(generador, org.mockito.Mockito.times(8)).obtenirEnter(2);
+  }
+
+  // REGRESION: tras llenar el tablero, los siguientes ticks conservan el estado final.
+  @Test
+  void testActualitzarTrasLlenarTableroNoModificaEstadoFinal() {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(0, 0, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(2)).thenReturn(1, 0, 1, 1, 0, 1, 0, 0);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.IZQUIERDA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ABAJO);
+    controller.actualitzar();
+
+    assertTrue(controller.isGameOver());
+    assertFalse(tablero.hiHaCasellaLliure(snake));
+    assertEquals(4, controller.getPuntuacion());
+    assertNull(controller.getComida());
+    Posicion cabezaFinal = snake.getCabeza();
+    List<Posicion> cuerpoFinal = snake.getCuerpo();
+    Direccion direccionFinal = snake.getDireccion();
+    int puntuacionFinal = controller.getPuntuacion();
+
+    for (int i = 0; i < 3; i++) {
+      assertDoesNotThrow(controller::actualitzar);
+
+      assertEquals(cabezaFinal, snake.getCabeza());
+      assertEquals(cabezaFinal.getX(), snake.getX());
+      assertEquals(cabezaFinal.getY(), snake.getY());
+      assertEquals(cuerpoFinal, snake.getCuerpo());
+      assertEquals(direccionFinal, snake.getDireccion());
+      assertEquals(puntuacionFinal, controller.getPuntuacion());
+      assertTrue(controller.isGameOver());
+      assertNull(controller.getComida());
+    }
+    org.mockito.Mockito.verify(generador, org.mockito.Mockito.times(8)).obtenirEnter(2);
+  }
+
   // TECNICA: transicion de estado - salir de game over al reiniciar.
   @Test
   void testReiniciarQuitaGameOver() {
