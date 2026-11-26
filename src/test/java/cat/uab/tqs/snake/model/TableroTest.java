@@ -230,6 +230,7 @@ public class TableroTest {
     }
 
     //TECNICA: valores limite - frontera
+    // TECNICA: Decision/Condition Coverage - p==null true; casos no nulos aportan false.
     @Test
     public void testPosicionValoresLimiteFrontera(){
         Tablero tablero = new Tablero(20,20);
@@ -280,6 +281,7 @@ public class TableroTest {
     }
 
     // TECNICA: Mock Object manual al Model - Casella bloquejada fora de joc (v1 RED)
+    // TECNICA: Decision/Condition Coverage - validador presente y bloqueada: decision true.
     @Test
     public void testEstaDentroAmbMockValidadorCasellaBloquejada() {
         MockValidadorCasella mockValidador = new MockValidadorCasella();
@@ -292,6 +294,7 @@ public class TableroTest {
     }
 
     // TECNICA: Mock Object manual al Model (v2) - Casella lliure al validador permet el pas
+    // TECNICA: Decision/Condition Coverage - validador presente y no bloqueada: decision false.
     @Test
     public void testEstaDentroAmbMockValidadorCasellaLliure() {
         MockValidadorCasella mockValidador = new MockValidadorCasella();
@@ -321,6 +324,7 @@ public class TableroTest {
     }
 
     // TECNICA: Data-Driven Testing (2n metode de baix nivell) - Particions i valors limit a estaDentro
+    // TECNICA: Decision/Condition Coverage - sin validador; cada comparacion geometrica toma true/false.
     @ParameterizedTest(name = "Tauler 20x20 amb posicio ({0}, {1}) -> esperat: {2}")
     @CsvSource({
         "0, 0, true",      // Limit inferior exacte

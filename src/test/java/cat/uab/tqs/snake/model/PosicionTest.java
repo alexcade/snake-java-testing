@@ -25,6 +25,7 @@ public class PosicionTest {
     }
 
     //TECNICA: Particion Equivalente - Comprobacion de igualdad entre posiciones
+    // TECNICA: Decision/Condition Coverage + Path Coverage - P6: instancias distintas, X e Y iguales.
     @Test
     public void testPosicionesMismasCoordenadasSonIguales() {
         Posicion p1 = new Posicion(5,5);
@@ -33,7 +34,7 @@ public class PosicionTest {
         assertEquals(p1, p2);
     }
 
-    //TECNICA: Caja Blanca (Decision/Condition Coverage) y particiones no validas en equals
+    // TECNICA: Decision/Condition Coverage + Path Coverage - P1..P5 y cortocircuitos de equals.
     @Test
     public void testEqualsCasosNegativosYTiposDistintos() {
         Posicion pos = new Posicion(5,5);
@@ -42,15 +43,15 @@ public class PosicionTest {
         String otroObjeto = "NoSoyPosicion";
 
         //Comparacion con coordenadas iguales
-        assertTrue(pos.equals(pos));
+        assertTrue(pos.equals(pos)); // P1: identidad, primer retorno true.
 
         //Coordenadas distintas
-        assertFalse(pos.equals(posDifX));
-        assertFalse(pos.equals(posDifY));
+        assertFalse(pos.equals(posDifX)); // P4: X distinta; no se evalua Y.
+        assertFalse(pos.equals(posDifY)); // P5: X igual, Y distinta.
 
         //Objeto nulo y objeto de distinta clase
-        assertFalse(pos.equals(null));
-        assertFalse(pos.equals(otroObjeto));
+        assertFalse(pos.equals(null)); // P2: null; no se consulta su clase.
+        assertFalse(pos.equals(otroObjeto)); // P3: no nulo, clase distinta.
     }
 
     // TECNICA: Caixa Blanca - Cobertura de hashCode()

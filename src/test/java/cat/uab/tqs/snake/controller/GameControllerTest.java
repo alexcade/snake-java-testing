@@ -46,6 +46,7 @@ public class GameControllerTest {
   }
 
   // TECNICA: transicion de estado y valor limite - consumo con el tablero completo.
+  // TECNICA: Path Coverage - P7: consume, suma y termina sin espacio para nueva comida.
   @Test
   void testConsumirUltimaComidaTerminaPartidaAlLlenarTablero() {
     Tablero tablero = new Tablero(2, 2);
@@ -79,6 +80,7 @@ public class GameControllerTest {
   }
 
   // REGRESION: tras llenar el tablero, los siguientes ticks conservan el estado final.
+  // TECNICA: Path Coverage - P1: las llamadas posteriores retornan antes de avanzar.
   @Test
   void testActualitzarTrasLlenarTableroNoModificaEstadoFinal() {
     Tablero tablero = new Tablero(2, 2);
@@ -215,6 +217,7 @@ public class GameControllerTest {
   }
 
   // TECNICA: particion equivalente - tick sin consumo.
+  // TECNICA: Path Coverage - P5: comida presente, cabeza en otra posicion.
   @Test
   void testTickSinConsumoMantieneComidaYPuntuacion() {
     Tablero tablero = new Tablero(10, 10);
@@ -233,6 +236,7 @@ public class GameControllerTest {
   }
 
   // TECNICA: transicion de estado - consumo y crecimiento diferido.
+  // TECNICA: Path Coverage - P6: consume con espacio, programa crecimiento y repone comida.
   @Test
   void testConsumirComidaPuntuaYProgramaCrecimiento() {
     Tablero tablero = new Tablero(10, 10);
@@ -292,6 +296,7 @@ public class GameControllerTest {
   }
 
   //TECNICA: Particion equivalente - inicializacion del controlador y avance basico
+  // TECNICA: Path Coverage - P4: avance valido sin comida; cortocircuito del consumo.
   @Test
   public void testInicialitzacioIAvancDelJoc(){
     Tablero tablero = new Tablero(10,10);
@@ -309,6 +314,7 @@ public class GameControllerTest {
 
   }
   // TECNICA: Test Double amb Mockito - Deteccio de col·lisio i transicio a Game Over (v2)
+  // TECNICA: Path Coverage - P2: fuera del tablero; no se evalua autocolision ni consumo.
   @Test
   public void testGameOverQuanLaSerpSurtDelTaulerAmbMockito() {
     Tablero mockTablero = org.mockito.Mockito.mock(Tablero.class);
@@ -341,7 +347,7 @@ public class GameControllerTest {
     assertThrows(IllegalArgumentException.class, () -> new GameController(tablero, null));
   }
 
-  // TECNICA: Caixa Blanca (Path Coverage) - Actualitzar en Game Over i autocol·lisió
+  // TECNICA: Path Coverage - P3: autocolision dentro del tablero; P1: llamada tras Game Over.
   @Test
   void testActualitzarEnGameOverYAutocolisio() {
     Tablero tablero = new Tablero(10, 10);
