@@ -1,14 +1,35 @@
 package cat.uab.tqs.snake.model;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import java.util.LinkedList;
 import java.util.Queue;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GeneradorComidaTest {
+  // TECNICA: Loop Testing - primer intento, varios, penultimo y ultimo (N=8).
+  @ParameterizedTest(name = "Comida en intento {0} de 8")
+  @CsvSource({"1", "3", "7", "8"})
+  void testLoopGeneracionEncuentraComidaEnIntentoControlado(int intentoLibre) {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(0, 0, Direccion.DERECHA);
+    MockGeneradorAleatori generador = new MockGeneradorAleatori();
+    for (int i = 1; i < intentoLibre; i++) {
+      generador.afegirSequencia(0, 0);
+    }
+    generador.afegirSequencia(1, 1);
+
+    Comida comida = tablero.generarComidaLliure(snake, generador);
+
+    assertEquals(new Posicion(1, 1), comida.getPosicion());
+    assertEquals(2 * intentoLibre, generador.llamadas);
+  }
+
   //MOCK PROPI MANUAL (Sense Mockito)
   private static class MockGeneradorAleatori implements GeneradorAleatori{
     private final Queue<Integer> valors = new LinkedList<>();
+    private int llamadas;
 
     public void afegirSequencia(int... valorsSeq){
       for(int v: valorsSeq){
@@ -18,6 +39,7 @@ public class GeneradorComidaTest {
 
     @Override
     public int obtenirEnter(int maximExclusiu) {
+      llamadas++;
       if(valors.isEmpty()){
         return 0;
       }
@@ -41,7 +63,7 @@ public class GeneradorComidaTest {
     assertEquals(new Posicion(3,4), comida.getPosicion());
   }
 
-  // TECNICA: Mock / Test Double - propuestas ocupadas que fuerzan la busqueda exhaustiva
+  // TECNICA: Loop Testing - agota N=8 intentos y obtiene comida mediante fallback.
   @Test
   void testBuscaCasillaLibreTrasAgotarIntentosAleatorios() {
     Tablero tablero = new Tablero(2, 2);
@@ -54,6 +76,7 @@ public class GeneradorComidaTest {
     Comida comida = tablero.generarComidaLliure(snake, generador);
 
     assertEquals(new Posicion(0, 1), comida.getPosicion());
+    assertEquals(16, generador.llamadas);
   }
 
   // CASO DE PRUEBA: la generacion de comida falla si todas las casillas estan ocupadas
