@@ -45,6 +45,47 @@ public class GameControllerTest {
     org.mockito.Mockito.verify(generador, org.mockito.Mockito.times(8)).obtenirEnter(2);
   }
 
+  // REGRESION: tras llenar el tablero, los siguientes ticks conservan el estado final.
+  @Test
+  void testActualitzarTrasLlenarTableroNoModificaEstadoFinal() {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(0, 0, Direccion.DERECHA);
+    GeneradorAleatori generador = mock(GeneradorAleatori.class);
+    when(generador.obtenirEnter(2)).thenReturn(1, 0, 1, 1, 0, 1, 0, 0);
+    GameController controller = new GameController(tablero, snake, generador);
+
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.IZQUIERDA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ABAJO);
+    controller.actualitzar();
+
+    assertTrue(controller.isGameOver());
+    assertFalse(tablero.hiHaCasellaLliure(snake));
+    assertEquals(4, controller.getPuntuacion());
+    assertNull(controller.getComida());
+    Posicion cabezaFinal = snake.getCabeza();
+    List<Posicion> cuerpoFinal = snake.getCuerpo();
+    Direccion direccionFinal = snake.getDireccion();
+    int puntuacionFinal = controller.getPuntuacion();
+
+    for (int i = 0; i < 3; i++) {
+      assertDoesNotThrow(controller::actualitzar);
+
+      assertEquals(cabezaFinal, snake.getCabeza());
+      assertEquals(cabezaFinal.getX(), snake.getX());
+      assertEquals(cabezaFinal.getY(), snake.getY());
+      assertEquals(cuerpoFinal, snake.getCuerpo());
+      assertEquals(direccionFinal, snake.getDireccion());
+      assertEquals(puntuacionFinal, controller.getPuntuacion());
+      assertTrue(controller.isGameOver());
+      assertNull(controller.getComida());
+    }
+    org.mockito.Mockito.verify(generador, org.mockito.Mockito.times(8)).obtenirEnter(2);
+  }
+
   // TECNICA: transicion de estado - salir de game over al reiniciar.
   @Test
   void testReiniciarQuitaGameOver() {
