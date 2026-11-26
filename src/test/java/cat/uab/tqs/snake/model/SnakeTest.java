@@ -8,6 +8,82 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.util.List;
 
 public class SnakeTest {
+    // TECNICA: transicion de estado - varios cambios entre desplazamientos reales.
+    @ParameterizedTest
+    @CsvSource({
+        "DERECHA, ARRIBA, IZQUIERDA, 6, 6",
+        "IZQUIERDA, ABAJO, DERECHA, 4, 4",
+        "ARRIBA, DERECHA, ABAJO, 6, 6",
+        "ABAJO, IZQUIERDA, ARRIBA, 4, 4"
+    })
+    void testCambiosRapidosNoPermitenGiroInverso(
+        Direccion inicial, Direccion primerCambio, Direccion inversa, int x, int y) {
+        Snake s = new Snake(5, 5, inicial);
+        s.avanzar(); // Establece el ultimo desplazamiento real.
+
+        s.cambiarDireccion(primerCambio);
+        s.cambiarDireccion(inversa);
+        s.avanzar();
+
+        assertEquals(new Posicion(x, y), s.getCabeza());
+        assertEquals(x, s.getX());
+        assertEquals(y, s.getY());
+    }
+
+    // TECNICA: valor limite - antes del primer tick se usa la direccion inicial.
+    @Test
+    void testCambiosRapidosAntesDelPrimerAvance() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        s.cambiarDireccion(Direccion.ARRIBA);
+        s.cambiarDireccion(Direccion.IZQUIERDA);
+
+        s.avanzar();
+
+        assertEquals(new Posicion(5, 6), s.getCabeza());
+    }
+
+    // TECNICA: transicion de estado - la referencia cambia al ejecutar un movimiento.
+    @Test
+    void testCambiosRapidosUsanElUltimoAvanceYNoLaDireccionInicial() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        s.cambiarDireccion(Direccion.ARRIBA);
+        s.avanzar();
+
+        s.cambiarDireccion(Direccion.IZQUIERDA);
+        s.cambiarDireccion(Direccion.ABAJO);
+        s.avanzar();
+
+        assertEquals(new Posicion(4, 6), s.getCabeza());
+    }
+
+    // TECNICA: transicion de estado - reiniciar recupera la referencia inicial.
+    @Test
+    void testReiniciarRestauraReferenciaParaCambiosRapidos() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        s.cambiarDireccion(Direccion.ARRIBA);
+        s.avanzar();
+        s.reiniciar();
+
+        s.cambiarDireccion(Direccion.ARRIBA);
+        s.cambiarDireccion(Direccion.IZQUIERDA);
+        s.avanzar();
+
+        assertEquals(new Posicion(5, 6), s.getCabeza());
+    }
+
+    // TECNICA: particion valida - se permite sustituir un giro aun no ejecutado.
+    @Test
+    void testCambiosRapidosPermitenOtraDireccionNoOpuestaAlMovimientoReal() {
+        Snake s = new Snake(5, 5, Direccion.DERECHA);
+        s.avanzar();
+        s.cambiarDireccion(Direccion.ARRIBA);
+        s.cambiarDireccion(Direccion.ABAJO);
+
+        s.avanzar();
+
+        assertEquals(new Posicion(6, 4), s.getCabeza());
+    }
+
     private Snake snake;
 
     //inicializa el estado del objeto antes de cadatest
