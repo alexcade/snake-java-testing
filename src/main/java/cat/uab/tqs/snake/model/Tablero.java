@@ -44,7 +44,7 @@ public class Tablero {
             int y =generador.obtenirEnter(alto);
             Posicion candidata=new Posicion(x,y);
 
-            if (!cuerpo.contains(candidata)) {
+            if (estaDentro(candidata) && !cuerpo.contains(candidata)) {
                 return new Comida(candidata);
             }
             intents++;
@@ -68,7 +68,7 @@ public class Tablero {
         for (int x = 0; x < ancho; x++) {
             for (int y = 0; y < alto; y++) {
                 Posicion casella = new Posicion(x, y);
-                if (!cuerpo.contains(casella)) {
+                if (estaDentro(casella) && !cuerpo.contains(casella)) {
                     return casella;
                 }
             }
@@ -84,7 +84,8 @@ public class Tablero {
         int lliures = 0;
         for (int x = 0; x < ancho; x++) {
             for (int y = 0; y < alto; y++) {
-                if (!cuerpo.contains(new Posicion(x, y))) {
+                Posicion casella = new Posicion(x, y);
+                if (estaDentro(casella) && !cuerpo.contains(casella)) {
                     lliures++;
                 }
             }
