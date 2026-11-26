@@ -55,7 +55,7 @@ public class SnakeWindow extends JFrame {
             panel.repaint();
         });
 
-        timer = new Timer(200, event -> {
+        timer = new Timer(150, event -> {
             controller.actualitzar();
             actualizarEstado();
             panel.repaint();
