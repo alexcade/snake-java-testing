@@ -8,6 +8,57 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 
 public class TableroTest {
+    // TECNICA: particion equivalente / Mockito - rechazar candidata bloqueada y reintentar.
+    @Test
+    void testGenerarComidaDescartaCandidataBloqueada() {
+        ValidadorCasella validador = mock(ValidadorCasella.class);
+        when(validador.esCasellaBloquejada(new Posicion(0, 1))).thenReturn(true);
+        Tablero tablero = new Tablero(2, 2, validador);
+        Snake snake = new Snake(0, 0, Direccion.DERECHA);
+        GeneradorAleatori generador = mock(GeneradorAleatori.class);
+        when(generador.obtenirEnter(2)).thenReturn(0, 1, 1, 0);
+
+        Comida comida = tablero.generarComidaLliure(snake, generador);
+
+        assertEquals(new Posicion(1, 0), comida.getPosicion());
+        assertTrue(tablero.estaDentro(comida.getPosicion()));
+        assertFalse(snake.getCuerpo().contains(comida.getPosicion()));
+        verify(generador, times(4)).obtenirEnter(2);
+    }
+
+    // TECNICA: Loop Testing / regresion - el fallback salta una casilla bloqueada.
+    @Test
+    void testFallbackDeComidaDescartaCasillaBloqueada() {
+        ValidadorCasella validador = mock(ValidadorCasella.class);
+        when(validador.esCasellaBloquejada(new Posicion(0, 1))).thenReturn(true);
+        Tablero tablero = new Tablero(2, 2, validador);
+        Snake snake = new Snake(0, 0, Direccion.DERECHA);
+        GeneradorAleatori generador = mock(GeneradorAleatori.class);
+        when(generador.obtenirEnter(2)).thenReturn(0); // Siempre propone la cabeza ocupada.
+
+        Comida comida = tablero.generarComidaLliure(snake, generador);
+
+        assertEquals(new Posicion(1, 0), comida.getPosicion());
+        assertTrue(tablero.estaDentro(comida.getPosicion()));
+        assertFalse(snake.getCuerpo().contains(comida.getPosicion()));
+        verify(generador, times(16)).obtenirEnter(2); // Ocho intentos, dos coordenadas.
+    }
+
+    // TECNICA: valor limite / Mockito - no hay alternativa si solo quedan bloqueadas.
+    @Test
+    void testGenerarComidaFallaSiSoloQuedanCasillasBloqueadas() {
+        ValidadorCasella validador = mock(ValidadorCasella.class);
+        when(validador.esCasellaBloquejada(new Posicion(1, 0))).thenReturn(true);
+        Tablero tablero = new Tablero(2, 1, validador);
+        Snake snake = new Snake(0, 0, Direccion.DERECHA);
+        GeneradorAleatori generador = mock(GeneradorAleatori.class);
+        when(generador.obtenirEnter(2)).thenReturn(1);
+        when(generador.obtenirEnter(1)).thenReturn(0); // Siempre propone la bloqueada.
+
+        assertThrows(IllegalArgumentException.class,
+            () -> tablero.generarComidaLliure(snake, generador));
+    }
+
     // TECNICA: valor limite / Mockito - la unica casilla no ocupada esta bloqueada.
     @Test
     void testHiHaCasellaLliureEsFalseSiSoloQuedanBloqueadas() {
