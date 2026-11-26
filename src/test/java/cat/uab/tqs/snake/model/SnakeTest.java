@@ -249,37 +249,51 @@ public class SnakeTest {
 
     }
 
-    // TECNICA: Pairwise Testing - Combinacio per parells de (dirInicial, nuevaDir, crece)
-    // Producte cartesia: 3 x 3 x 2 = 18 casos -> Reduit a 9 casos cobrint el 100% dels parells
-    @ParameterizedTest(name = "Pairwise #{index}: init={0}, nova={1}, creix={2} -> pos=({3},{4}), mida={5}")
+    // TECNICA: Pairwise sobre avanzar(): dirInicial y nuevaDir (4 direcciones), crece (true/false).
+    // 16 casos minimos cubren los 32 pares (16 + 8 + 8), sin las 32 combinaciones completas.
+    @ParameterizedTest(name = "Pairwise #{index}: init={0}, nova={1}, creix={2} -> dir={3}, pos=({4},{5}), mida={6}")
     @CsvSource({
-        "DERECHA,   ARRIBA,    true,  5, 6, 2", // Par 1: gira amunt i creix
-        "DERECHA,   IZQUIERDA, false, 6, 5, 1", // Par 2: ignora oposada i no creix
-        "DERECHA,   ABAJO,     true,  5, 4, 2", // Par 3: gira avall i creix
-        "IZQUIERDA, ARRIBA,    false, 5, 6, 1", // Par 4: gira amunt i no creix
-        "IZQUIERDA, IZQUIERDA, true,  4, 5, 2", // Par 5: mante esquerra i creix
-        "IZQUIERDA, ABAJO,     false, 5, 4, 1", // Par 6: gira avall i no creix
-        "ARRIBA,    ARRIBA,    false, 5, 6, 1", // Par 7: mante amunt i no creix
-        "ARRIBA,    IZQUIERDA, true,  4, 5, 2", // Par 8: gira esquerra i creix
-        "ARRIBA,    ABAJO,     false, 5, 6, 1"  // Par 9: ignora oposada i no creix
+        "ARRIBA,    ARRIBA,    true,  ARRIBA,    5, 6, 2",
+        "ARRIBA,    ABAJO,     false, ARRIBA,    5, 6, 1",
+        "ARRIBA,    IZQUIERDA, true,  IZQUIERDA, 4, 5, 2",
+        "ARRIBA,    DERECHA,   false, DERECHA,   6, 5, 1",
+        "ABAJO,     ARRIBA,    false, ABAJO,     5, 4, 1",
+        "ABAJO,     ABAJO,     true,  ABAJO,     5, 4, 2",
+        "ABAJO,     IZQUIERDA, false, IZQUIERDA, 4, 5, 1",
+        "ABAJO,     DERECHA,   true,  DERECHA,   6, 5, 2",
+        "IZQUIERDA, ARRIBA,    true,  ARRIBA,    5, 6, 2",
+        "IZQUIERDA, ABAJO,     false, ABAJO,     5, 4, 1",
+        "IZQUIERDA, IZQUIERDA, true,  IZQUIERDA, 4, 5, 2",
+        "IZQUIERDA, DERECHA,   false, IZQUIERDA, 4, 5, 1",
+        "DERECHA,   ARRIBA,    false, ARRIBA,    5, 6, 1",
+        "DERECHA,   ABAJO,     true,  ABAJO,     5, 4, 2",
+        "DERECHA,   IZQUIERDA, false, DERECHA,   6, 5, 1",
+        "DERECHA,   DERECHA,   true,  DERECHA,   6, 5, 2"
     })
     public void testMovimientoYCrecerPairwise(
         Direccion dirInicial,
         Direccion nuevaDir,
         boolean crece,
+        Direccion direccionEsperada,
         int xEsperada,
         int yEsperada,
         int longitudEsperada) {
 
         Snake s = new Snake(5, 5, dirInicial);
-        s.cambiarDireccion(nuevaDir);
         if (crece) {
             s.crecer();
         }
+        s.cambiarDireccion(nuevaDir);
         s.avanzar();
 
-        assertEquals(new Posicion(xEsperada, yEsperada), s.getCabeza());
+        Posicion cabezaEsperada = new Posicion(xEsperada, yEsperada);
+        assertEquals(cabezaEsperada, s.getCabeza());
+        assertEquals(direccionEsperada, s.getDireccion());
         assertEquals(longitudEsperada, s.getCuerpo().size());
+        List<Posicion> cuerpoEsperado = crece
+            ? List.of(cabezaEsperada, new Posicion(5, 5))
+            : List.of(cabezaEsperada);
+        assertEquals(cuerpoEsperado, s.getCuerpo());
     }
 
     // TECNICA: Disseny per Contracte (DbC) - Direccio inicial nul·la llança excepció
