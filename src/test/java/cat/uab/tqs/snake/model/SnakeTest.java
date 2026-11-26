@@ -8,6 +8,20 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.util.List;
 
 public class SnakeTest {
+    // TECNICA: Particiones equivalentes - reiniciar una serpiente que ya esta en su estado inicial.
+    @Test
+    void testReiniciarSinModificarConservaEstadoInicial() {
+        Snake s = new Snake(3, 4, Direccion.ARRIBA);
+
+        s.reiniciar();
+
+        assertEquals(3, s.getX());
+        assertEquals(4, s.getY());
+        assertEquals(Direccion.ARRIBA, s.getDireccion());
+        assertEquals(new Posicion(3, 4), s.getCabeza());
+        assertEquals(List.of(new Posicion(3, 4)), s.getCuerpo());
+    }
+
     // TECNICA: Loop Testing - longitudes 1 y 3: retorno previo al for, cero iteraciones.
     @Test
     void testLoopAutocolisionNoEntraConCuerpoCorto() {

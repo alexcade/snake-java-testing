@@ -303,6 +303,7 @@ public class GameControllerTest {
     Snake snake = new Snake(5,5, Direccion.DERECHA);
     GameController controller= new GameController(tablero,snake);
 
+    assertSame(tablero, controller.getTablero());
     assertFalse(controller.isGameOver());
     assertEquals(new Posicion(5,5), controller.getSnake().getCabeza());
 
