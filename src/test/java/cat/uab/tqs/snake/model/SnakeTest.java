@@ -196,6 +196,8 @@ public class SnakeTest {
     // TECNICA: Data Driven + particiones equivalentes.
     // Se comprueban cambios válidos, dirección opuesta y misma dirección
     // para las cuatro direcciones posibles.
+    // TECNICA: Decision/Condition Coverage - cuatro oposiciones true; misma/perpendicular false.
+    // Las comparaciones usan el ultimo movimiento; condiciones omitidas por cortocircuito no cuentan.
     @ParameterizedTest
     @CsvSource({
             "DERECHA, ARRIBA, ARRIBA",
@@ -359,7 +361,7 @@ public class SnakeTest {
         assertThrows(IllegalArgumentException.class, () -> new Snake(5, 5, null));
     }
 
-    // TECNICA: Caixa Blanca (Decision/Condition Coverage) - cambiarDireccion amb null
+    // TECNICA: Decision/Condition Coverage - solicitud nula: retorno inicial, sin evaluar oposiciones.
     @Test
     public void testCambiarDireccionNullNoModificaRumbo() {
         snake.cambiarDireccion(null);
