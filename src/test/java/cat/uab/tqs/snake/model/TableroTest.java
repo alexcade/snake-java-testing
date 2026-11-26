@@ -224,6 +224,8 @@ public class TableroTest {
     public void testPosicionValidaDentroDeLimites(){
         Tablero tablero = new Tablero(20,20);
 
+        assertEquals(20, tablero.getAncho());
+        assertEquals(20, tablero.getAlto());
         assertTrue(tablero.estaDentro(new Posicion(0,0))); //Limite inferior
         assertTrue(tablero.estaDentro(new Posicion(10,10)));   //Valor interior
         assertTrue(tablero.estaDentro(new Posicion(19,19))); //limite superior
@@ -325,6 +327,7 @@ public class TableroTest {
 
     // TECNICA: Data-Driven Testing (2n metode de baix nivell) - Particions i valors limit a estaDentro
     // TECNICA: Decision/Condition Coverage - sin validador; cada comparacion geometrica toma true/false.
+    // TECNICA: Valores límite / frontera - -1, 0, 1, 18, 19 y 20 en ambos ejes del tablero 20x20.
     @ParameterizedTest(name = "Tauler 20x20 amb posicio ({0}, {1}) -> esperat: {2}")
     @CsvSource({
         "0, 0, true",      // Limit inferior exacte
@@ -332,6 +335,8 @@ public class TableroTest {
         "0, 19, true",     // Cantonada superior esquerra
         "19, 0, true",     // Cantonada inferior dreta
         "10, 10, true",    // Particio equivalent interior
+        "1, 18, true",     // Justo dentro del limite inferior X y superior Y
+        "18, 1, true",     // Justo dentro del limite superior X e inferior Y
         "-1, 5, false",    // Frontera fora per l'esquerra
         "5, -1, false",    // Frontera fora per baix
         "20, 10, false",   // Frontera fora per la dreta
