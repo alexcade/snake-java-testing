@@ -68,7 +68,7 @@ public class Tablero {
         for (int x = 0; x < ancho; x++) {
             for (int y = 0; y < alto; y++) {
                 Posicion casella = new Posicion(x, y);
-                if (!cuerpo.contains(casella)) {
+                if (estaDentro(casella) && !cuerpo.contains(casella)) {
                     return casella;
                 }
             }
