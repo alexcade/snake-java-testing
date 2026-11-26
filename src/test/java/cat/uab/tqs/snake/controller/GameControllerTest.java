@@ -12,6 +12,39 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class GameControllerTest {
+  // TECNICA: transicion de estado - el consumo terminal no deja crecimiento diferido.
+  @Test
+  void testUltimoConsumoNoDejaCrecimientoPendiente() {
+    Tablero tablero = new Tablero(2, 2);
+    Snake snake = new Snake(0, 0, Direccion.DERECHA);
+    var coordenadas = List.of(1, 0, 1, 1, 0, 1, 0, 0).iterator();
+    GameController controller = new GameController(tablero, snake, limite -> coordenadas.next());
+
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ARRIBA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.IZQUIERDA);
+    controller.actualitzar();
+    snake.cambiarDireccion(Direccion.ABAJO);
+    controller.actualitzar();
+
+    assertEquals(List.of(new Posicion(0, 0), new Posicion(0, 1),
+        new Posicion(1, 1), new Posicion(1, 0)), snake.getCuerpo());
+    assertEquals(4, controller.getPuntuacion());
+    assertTrue(controller.isGameOver());
+    assertNull(controller.getComida());
+    assertFalse(tablero.hiHaCasellaLliure(snake));
+
+    // Sonda del Model, no un tick de partida: avanzar hacia la cola debe conservar
+    // la longitud. Si quedara crecimiento pendiente, aparecerian cinco segmentos.
+    snake.cambiarDireccion(Direccion.DERECHA);
+    snake.avanzar();
+
+    assertEquals(4, snake.getCuerpo().size());
+    assertEquals(List.of(new Posicion(1, 0), new Posicion(0, 0),
+        new Posicion(0, 1), new Posicion(1, 1)), snake.getCuerpo());
+  }
+
   // TECNICA: transicion de estado y valor limite - consumo con el tablero completo.
   @Test
   void testConsumirUltimaComidaTerminaPartidaAlLlenarTablero() {
