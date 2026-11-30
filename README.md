@@ -98,6 +98,14 @@ The repository preserves the full feature-branching and Pull Request history use
 # Clone the repository
 git clone [https://github.com/alexcade/snake-java-testing.git](https://github.com/alexcade/snake-java-testing.git)
 cd snake-java-testing
+```
+---
+
+## Authors
+* **Alex Cadevall** — [GitHub](https://github.com/alexcade)
+* **Pol Chaves Valera**
+
+*Developed as part of the Software Testing and Quality Assurance (TQS) coursework in the Computer Engineering degree at Universitat Autònoma de Barcelona (UAB).*
 
 # Run all JUnit tests
 mvn test
